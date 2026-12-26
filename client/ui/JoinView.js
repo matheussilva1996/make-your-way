@@ -16,9 +16,13 @@ export class JoinView {
     });
   }
 
-  ready() {
-    $('#joinButton').disabled = false;
-    $('#joinButton').textContent = 'Entrar na sala';
+  ready() { this.waiting(false); }
+
+  // Saiu no meio de uma partida: o botão volta quando a sala reiniciar.
+  waiting(on) {
+    $('#joinButton').disabled = on;
+    $('#joinButton').textContent = on ? 'Esperando a partida acabar' : 'Entrar na sala';
+    $('#waitRoom').hidden = !on;
   }
 
   message(text) { $('#joinMessage').textContent = text; }

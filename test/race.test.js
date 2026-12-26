@@ -6,7 +6,7 @@ import { NEVER_SKIP, RULES, TICK_RATE } from '../shared/config/game.js';
 import { PIECES } from '../shared/track/pieces/index.js';
 import { dealHand } from '../server/game/hands.js';
 import { Race } from '../server/game/Race.js';
-import { autopilot } from '../tools/driver.mjs';
+import { autopilot } from '../server/game/driver.js';
 
 await loadPhysics();
 const track = (...pieces) => new Layout(pieces.map((piece) => ({ piece, flip: false })));

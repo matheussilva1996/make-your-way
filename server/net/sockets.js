@@ -22,13 +22,17 @@ export function attachSockets(server, room) {
       if (message.t === 'ping') { send({ t: 'pong', at: message.at }); return; }
       if (message.t === 'join') {
         if (player) return;
-        player = room.join(message, { send, close: () => socket.close() });
-        if (!player) send({ t: 'full', max: room.config.maxPlayers });
+        player = room.join(message, { send, close: () => socket.close() }); // recusado: a sala já respondeu
         return;
       }
-      if (player) room.receive(player, message, send);
+      if (!player) return;
+      if (message.t === 'leave') { room.quit(player, send); player = null; return; }
+      room.receive(player, message, send);
     });
-    socket.on('close', () => { if (player) room.leave(player, send); });
+    socket.on('close', () => {
+      room.forget(send);
+      if (player) room.leave(player, send);
+    });
   });
 
   const timer = setInterval(() => {

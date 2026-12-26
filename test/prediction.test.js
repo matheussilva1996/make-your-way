@@ -8,7 +8,7 @@ import { length, sub } from '../shared/math/vec.js';
 import { InputQueue } from '../server/game/InputQueue.js';
 import { Race } from '../server/game/Race.js';
 import { Prediction } from '../client/race/Prediction.js';
-import { autopilot } from '../tools/driver.mjs';
+import { autopilot } from '../server/game/driver.js';
 
 await loadPhysics();
 

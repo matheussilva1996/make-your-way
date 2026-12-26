@@ -23,6 +23,17 @@ export const NEVER_SKIP = 0;
 // Quantas vezes todos podem cair no mesmo trecho até ele ser pulado
 export const ATTEMPTS = { choices: [1, 2, 3, 5, 10, NEVER_SKIP], initial: 5 };
 
+// Bots: o anfitrião escolhe quantos e o nível. drive vai para o piloto automático (server/game/driver.js):
+// skill = velocidade nas curvas, cruise = teto em m/s, sight = a quantos metros enxerga os objetos.
+export const BOTS = {
+  initial: 'medio',
+  levels: {
+    facil: { label: 'Fácil', hint: 'Devagar e não desvia dos objetos', power: 0.004, drive: { skill: 0.7, cruise: 20, sight: 0 } },
+    medio: { label: 'Médio', hint: 'Ritmo médio e desvia dos objetos', power: 0.01, drive: { skill: 0.85, cruise: 29, sight: 22 } },
+    dificil: { label: 'Difícil', hint: 'Pé embaixo, desvia dos objetos e usa os poderes logo', power: 0.04, drive: { skill: 0.95, cruise: 60, sight: 22 } },
+  },
+};
+
 export const HAND = { pieces: 5, objects: 4 }; // opções sorteadas para cada jogador a cada rodada
 
 export const PLAYER_COLORS = ['#ff5a36', '#2f9bff', '#ffc928', '#39c46a', '#c063ff', '#ff6fb5', '#28d4d0', '#ff9a3c', '#a7e34b', '#8f9bff'];

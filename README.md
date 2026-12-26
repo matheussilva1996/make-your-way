@@ -1,13 +1,16 @@
 # Make Your Way
 
 Corrida multiplayer no navegador, inspirada em *Make Way*: a cada rodada cada jogador escolhe um trecho de pista e um
-objeto para atrapalhar, e depois todos correm na pista que montaram juntos. Uma sala só, sem login.
+objeto para atrapalhar, e depois todos correm na pista que montaram juntos. Uma sala só, sem login. Dá para completar a sala
+(ou jogar sozinho) com bots.
 
 ## Como se joga
 
 1. Entre com um nome e escolha um carro (todos liberados e com a mesma física).
 2. O anfitrião, que é quem entrou primeiro, escolhe quantas rodadas a partida terá (até 10) e quantas
    tentativas cada trecho dá antes de ser pulado (1, 2, 3, 5, 10 ou sem limite), e começa.
+   Ele também escolhe quantos **bots** entram e o nível deles: **Fácil** (devagar, não desvia dos objetos), **Médio**
+   ou **Difícil** (mais rápido, desvia e usa os poderes logo). Se alguém entrar com a sala cheia, um bot cede a vaga.
 3. **Montagem:** cada um encaixa um trecho no fim da pista e põe um objeto em qualquer lugar dela.
 4. **Corrida:** sempre desde a largada. Com 4 jogadores são 4 trechos na primeira rodada, 8 na segunda, 12 na terceira.
 5. **Ranking** em barras, e a próxima rodada.
@@ -26,6 +29,9 @@ objeto para atrapalhar, e depois todos correm na pista que montaram juntos. Uma 
 
 Esses números ficam em `shared/config/game.js`.
 
+**Sair:** o botão fica no alto da tela e pede um segundo toque. No menu da sala dá para entrar de novo na hora. No
+meio de uma partida, quem saiu espera na tela inicial até ela terminar ou até todas as pessoas saírem (bots não contam).
+
 **Controles** (escolhidos na sala): setas/WASD, toque na tela ou inclinar o celular. Espaço usa o poder das caixas "?"
 (turbo, onda de choque ou pulo), C troca a câmera (perseguição ou aérea) e R desiste do trecho.
 
@@ -34,7 +40,7 @@ Esses números ficam em `shared/config/game.js`.
 ```bash
 npm install
 npm run dev            # jogo em http://localhost:5320, servidor na porta 3000
-npm run bots -- 3      # em outro terminal: 3 robôs entram na sala, para testar sozinho
+npm run bots -- 3      # em outro terminal: 3 clientes automáticos entram pela rede, para testar o servidor
 npm test
 ```
 

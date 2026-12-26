@@ -9,7 +9,7 @@ import { loadPhysics } from '../shared/physics/colliders.js';
 import { Simulation } from '../shared/physics/Simulation.js';
 import { packInput, unpackCar } from '../shared/protocol.js';
 import { Layout } from '../shared/track/Layout.js';
-import { autopilot } from './driver.mjs';
+import { autopilot } from '../server/game/driver.js';
 
 const any = (list) => list[Math.floor(Math.random() * list.length)];
 

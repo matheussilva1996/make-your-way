@@ -9,12 +9,13 @@ export class LobbyPhase {
 
   constructor(room) { this.room = room; }
 
-  receive(player, { t, car, rounds, attempts }) {
+  receive(player, { t, car, rounds, attempts, count, level }) {
     const { room } = this;
     if (t === 'car') player.car = findCar(car).id;
     if (player !== room.host) { room.changed(); return; }
     if (t === 'rounds' && Number.isInteger(rounds)) room.rounds = Math.min(ROUNDS.max, Math.max(1, rounds));
     if (t === 'attempts' && ATTEMPTS.choices.includes(attempts)) room.attempts = attempts;
+    if (t === 'bots') room.setBots({ count, level });
     if (t === 'start') {
       room.layout = new Layout();
       room.round = 1;

@@ -7,7 +7,7 @@ import { Layout } from '../shared/track/Layout.js';
 import { PIECES } from '../shared/track/pieces/index.js';
 import { segmentMeshes } from '../shared/track/geometry.js';
 import { dot, length, sub } from '../shared/math/vec.js';
-import { autopilot } from '../tools/driver.mjs';
+import { autopilot } from '../server/game/driver.js';
 
 await loadPhysics();
 
