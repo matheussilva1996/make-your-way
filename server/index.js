@@ -15,7 +15,7 @@ const files = staticFiles(fileURLToPath(new URL('../dist', import.meta.url)));
 const server = createServer((req, res) => {
   if (req.url === '/health') {
     res.writeHead(200, { 'Content-Type': 'application/json' });
-    res.end(JSON.stringify({ ok: true, players: room.online.length, max: config.maxPlayers, phase: room.phase.name }));
+    res.end(JSON.stringify({ ok: true, players: room.humans.length, bots: room.bots.length, max: config.maxPlayers, phase: room.phase.name }));
     return;
   }
   files(req, res);

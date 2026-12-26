@@ -20,6 +20,7 @@
       <h2>Seu carro</h2>
       <div id="joinCars"></div>
       <button id="joinButton" class="primary" disabled>Carregando a física</button>
+      <p id="waitRoom" class="hint" role="status" hidden>Você saiu. A sala reinicia quando os outros saírem ou a partida terminar.</p>
       <p id="joinMessage" class="error" role="alert"></p>
     </form>
     <a class="credits" href="/creditos.md" target="_blank">Créditos dos modelos 3D</a>
@@ -30,6 +31,13 @@
     <section class="panel">
       <h2 id="seatCount"></h2>
       <ul id="seats"></ul>
+      <div class="rounds">
+        <h2>Bots</h2>
+        <div class="stepper"><button id="botsLess" aria-label="Menos bots">−</button><b id="bots"></b><button id="botsMore" aria-label="Mais bots">+</button></div>
+        <button id="botsFill">Completar sala</button>
+        <div id="botLevels" class="choices" role="group" aria-label="Nível dos bots"></div>
+        <p id="botsHint" class="hint"></p>
+      </div>
       <div class="rounds">
         <h2>Rodadas</h2>
         <div class="stepper"><button id="roundsLess" aria-label="Menos rodadas">−</button><b id="rounds"></b><button id="roundsMore" aria-label="Mais rodadas">+</button></div>
@@ -96,6 +104,7 @@
   </main>
 
   <button id="sound" aria-label="Ligar ou desligar o som"></button>
+  <button id="leave" hidden>Sair</button>
   <p id="toast" role="alert" hidden></p>
   <p id="offline" role="alert" hidden>Sem conexão com a sala. Tentando voltar…</p>
   <script type="module" src="/main.js"></script>

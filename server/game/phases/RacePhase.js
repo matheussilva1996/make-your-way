@@ -1,6 +1,7 @@
 import { SNAPSHOT_EVERY, TICK_RATE } from '../../../shared/config/game.js';
 import { packCar } from '../../../shared/protocol.js';
 import { InputQueue } from '../InputQueue.js';
+import { botInput } from '../bots.js';
 import { Race } from '../Race.js';
 import { ResultsPhase } from './ResultsPhase.js';
 
@@ -12,14 +13,16 @@ export class RacePhase {
   #race;
   #queues = new Map();
   #events = [];
+  #bots = new Map(); // id -> bot que está nesta corrida
   #outro = OUTRO;
 
   constructor(room) { this.room = room; }
 
   enter() {
     const ids = this.#gridOrder().map(({ id }) => id);
-    this.#race = new Race(this.room.layout, ids, this.room.attempts);
+    this.#race = new Race(this.room.layout, ids, this.room.attempts, this.room.bots.map(({ id }) => id));
     for (const id of ids) this.#queues.set(id, new InputQueue());
+    for (const bot of this.room.bots) this.#bots.set(bot.id, bot);
   }
 
   // Quem tem menos pontos larga na frente.
@@ -35,7 +38,11 @@ export class RacePhase {
 
   tick() {
     const race = this.#race;
-    for (const { id, car } of race.racers) car.input = this.#queues.get(id).next();
+    for (const { id, car, status } of race.racers) {
+      const bot = this.#bots.get(id);
+      if (!bot) car.input = this.#queues.get(id).next();
+      else if (status === 'racing') car.input = botInput(race.sim, car, bot, this.room.botLevel);
+    }
     race.step();
     this.#events.push(...race.events);
     if (race.tick % SNAPSHOT_EVERY === 0) this.#send();

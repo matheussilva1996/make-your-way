@@ -46,6 +46,7 @@ export class App {
     this.#connection.onMessage = (message) => this.#receive(message);
     this.#connection.onStatus = (status) => { $('#offline').hidden = status === 'on'; };
     this.#bindKeys();
+    this.#bindLeave();
     this.#show('join');
     this.#menuScene();
     this.stage.loop((dt) => this.#session?.frame(dt));
@@ -86,8 +87,45 @@ export class App {
     sound.addEventListener('click', () => label(this.#audio.toggle()));
   }
 
+  // "Sair" pede um segundo toque, para ninguém largar a corrida sem querer.
+  #bindLeave() {
+    const button = $('#leave');
+    let timer;
+    const disarm = () => { clearTimeout(timer); button.textContent = 'Sair'; button.classList.remove('armed'); };
+    button.addEventListener('click', () => {
+      button.blur(); // espaço é o poder na corrida: não pode apertar este botão
+      if (!button.classList.contains('armed')) {
+        button.textContent = 'Sair mesmo?';
+        button.classList.add('armed');
+        timer = setTimeout(disarm, 3000);
+        return;
+      }
+      disarm();
+      if (this.#connection.send({ t: 'leave' })) return; // o servidor responde 'left'
+      this.#connection.stop();
+      this.#backToStart();
+    });
+  }
+
+  // Volta para a tela inicial. waiting: a partida segue sem a gente.
+  #backToStart(waiting = false) {
+    this.#me = null;
+    this.#phase = 'join';
+    this.#menuScene();
+    this.views.join.message('');
+    this.views.join.waiting(waiting);
+    this.#show('join');
+  }
+
   #receive(message) {
     if (message.t === 'welcome') this.#me = message.id;
+    else if (message.t === 'left') {
+      if (!message.waiting) this.#connection.stop(); // esperando, a conexão fica aberta para o aviso de sala livre
+      this.#backToStart(message.waiting);
+    } else if (message.t === 'free') {
+      this.#connection.stop();
+      this.views.join.waiting(false);
+    }
     else if (message.t === 'snap') { if (this.#session instanceof RaceSession) this.#session.onSnapshot(message); }
     else if (message.t === 'refused') this.#toast(message.reason);
     else if (message.t === 'full') {
@@ -157,7 +195,10 @@ export class App {
     };
   }
 
-  #show(name) { for (const screen of document.querySelectorAll('[data-screen]')) screen.hidden = screen.dataset.screen !== name; }
+  #show(name) {
+    for (const screen of document.querySelectorAll('[data-screen]')) screen.hidden = screen.dataset.screen !== name;
+    $('#leave').hidden = name === 'join';
+  }
 
   #toast(text) {
     const toast = $('#toast');

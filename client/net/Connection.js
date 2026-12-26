@@ -14,9 +14,13 @@ export class Connection {
     this.#open();
   }
 
-  send(message) { if (this.#socket?.readyState === WebSocket.OPEN) this.#socket.send(JSON.stringify(message)); }
+  send(message) {
+    if (this.#socket?.readyState !== WebSocket.OPEN) return false;
+    this.#socket.send(JSON.stringify(message));
+    return true;
+  }
 
-  // Sala cheia: para de tentar até o jogador pedir de novo.
+  // Sala cheia ou saiu: para de tentar até o jogador pedir de novo.
   stop() {
     this.#profile = null;
     clearTimeout(this.#timer);

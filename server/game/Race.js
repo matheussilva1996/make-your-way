@@ -23,7 +23,7 @@ export class Race {
   #boxes;
   #late = []; // avisos de pedidos que chegaram entre dois passos
 
-  constructor(layout, ids, attempts = ATTEMPTS.initial) {
+  constructor(layout, ids, attempts = ATTEMPTS.initial, bots = []) {
     this.attempts = attempts;
     this.layout = layout;
     this.sim = new Simulation(layout);
@@ -33,7 +33,7 @@ export class Race {
     ids.forEach((id, slot) => {
       const car = this.sim.addCar(id);
       car.place(layout.spawn(0, slot), 0);
-      this.racers.push({ id, slot, car, status: 'racing', segments: 0, points: 0, place: 0, idle: 0, flipped: 0, away: false });
+      this.racers.push({ id, slot, car, status: 'racing', segments: 0, points: 0, place: 0, idle: 0, flipped: 0, away: false, bot: bots.includes(id) });
     });
   }
 
@@ -185,7 +185,7 @@ export class Race {
 
   #checkEnd() {
     const playing = this.racers.filter((r) => r.status === 'racing' || r.status === 'out');
-    this.#quiet = playing.every((r) => r.away) ? this.#quiet + 1 : 0;
+    this.#quiet = playing.every((r) => r.away || r.bot) ? this.#quiet + 1 : 0;
     if (!playing.length || this.tick >= this.#endsAt || this.#quiet > ticks(RULES.abandoned)) this.over = true;
   }
 
