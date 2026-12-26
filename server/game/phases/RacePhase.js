@@ -18,7 +18,7 @@ export class RacePhase {
 
   enter() {
     const ids = this.#gridOrder().map(({ id }) => id);
-    this.#race = new Race(this.room.layout, ids);
+    this.#race = new Race(this.room.layout, ids, this.room.attempts);
     for (const id of ids) this.#queues.set(id, new InputQueue());
   }
 

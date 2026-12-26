@@ -6,7 +6,8 @@ objeto para atrapalhar, e depois todos correm na pista que montaram juntos. Uma 
 ## Como se joga
 
 1. Entre com um nome e escolha um carro (todos liberados e com a mesma física).
-2. O anfitrião, que é quem entrou primeiro, escolhe quantas rodadas a partida terá e começa.
+2. O anfitrião, que é quem entrou primeiro, escolhe quantas rodadas a partida terá (até 10) e quantas
+   tentativas cada trecho dá antes de ser pulado (1, 2, 3, 5, 10 ou sem limite), e começa.
 3. **Montagem:** cada um encaixa um trecho no fim da pista e põe um objeto em qualquer lugar dela.
 4. **Corrida:** sempre desde a largada. Com 4 jogadores são 4 trechos na primeira rodada, 8 na segunda, 12 na terceira.
 5. **Ranking** em barras, e a próxima rodada.
@@ -17,7 +18,8 @@ objeto para atrapalhar, e depois todos correm na pista que montaram juntos. Uma 
 | Primeiro a chegar na rodada | +50 pontos |
 | Caiu ou explodiu | volta quando alguém alcançar o próximo checkpoint, sem ganhar aquele trecho |
 | Todos caíram | todos voltam no último checkpoint |
-| Todos caíram 5 vezes no mesmo trecho | o trecho é pulado, sem pontos |
+| Todos caíram no mesmo trecho até acabar as tentativas | o trecho é pulado, sem pontos (em "sem limite", só segue quando alguém passar) |
+| Todos ausentes por 2 min | a rodada acaba |
 | Mais de 2 checkpoints atrás do líder | eliminado, volta no checkpoint do líder |
 | 9 s parado, ou capotado | eliminado (quem continua ausente sai em 2 s, para não segurar os outros) |
 | Depois que o primeiro chega | os outros têm 20 s |
@@ -48,10 +50,8 @@ Produção local: `npm run build && npm start` (porta 3000) ou `docker compose u
 | Variável | Padrão | O que faz |
 |---|---|---|
 | `MAX_PLAYERS` | 6 | limite de jogadores na sala (até 24) |
-| `MAX_ROUNDS` | 10 | máximo de rodadas que dá para escolher (até 20) |
-| `DEFAULT_ROUNDS` | 3 | rodadas já marcadas ao abrir a sala |
-| `BUILD_SECONDS` | 60 | tempo da montagem |
-| `RESULT_SECONDS` | 10 | tempo do ranking entre rodadas |
+| `BUILD_SECONDS` | 60 | segundos que cada um tem para escolher e colocar trecho e objeto; acabou, o jogo decide |
+| `RESULT_SECONDS` | 10 | segundos do ranking na tela até a próxima rodada (o anfitrião pode adiantar) |
 | `PORT` | 3000 | porta do servidor |
 
 Use **uma réplica só**: a sala vive na memória do processo. Um deploy no meio da partida encerra a partida.

@@ -1,4 +1,4 @@
-import { POINTS, RULES, TICK_RATE } from '../../shared/config/game.js';
+import { ATTEMPTS, NEVER_SKIP, POINTS, RULES, TICK_RATE } from '../../shared/config/game.js';
 import { itemBoxes } from '../../shared/objects/itemBoxes.js';
 import { POWER_IDS } from '../../shared/physics/powers.js';
 import { Simulation } from '../../shared/physics/Simulation.js';
@@ -19,15 +19,17 @@ export class Race {
   #wipes = 0;
   #respawnIn = 0;
   #endsAt;
+  #quiet = 0; // passos seguidos com todos ausentes
   #boxes;
   #late = []; // avisos de pedidos que chegaram entre dois passos
 
-  constructor(layout, ids) {
+  constructor(layout, ids, attempts = ATTEMPTS.initial) {
+    this.attempts = attempts;
     this.layout = layout;
     this.sim = new Simulation(layout);
     this.sim.goTick = ticks(RULES.countdown);
     this.#boxes = itemBoxes(layout).map((position) => ({ position, backAt: 0 }));
-    this.#endsAt = this.sim.goTick + ticks(30 + RULES.secondsPerSegment * layout.count);
+    this.#endsAt = this.sim.goTick + this.#patience;
     ids.forEach((id, slot) => {
       const car = this.sim.addCar(id);
       car.place(layout.spawn(0, slot), 0);
@@ -36,6 +38,8 @@ export class Race {
   }
 
   get finish() { return this.layout.count; }
+  // Passos sem ninguém avançar até a rodada acabar.
+  get #patience() { return this.attempts === NEVER_SKIP ? Infinity : ticks(30 + RULES.secondsPerAttempt * this.attempts); }
   get tick() { return this.sim.tick; }
   get boxes() { return this.#boxes.map((box) => (box.backAt > this.tick ? 0 : 1)); }
 
@@ -131,6 +135,7 @@ export class Race {
   #advanceLead(k) {
     this.lead = k;
     this.#wipes = 0;
+    if (!this.racers.some((r) => r.status === 'finished')) this.#endsAt = this.tick + this.#patience;
   }
 
   #remove(racer, status) {
@@ -159,7 +164,7 @@ export class Race {
     this.#respawnIn -= 1;
     if (this.#respawnIn > 0) return;
     this.#wipes += 1;
-    if (this.#wipes >= RULES.wipesToSkip) { // trecho impossível: pula, sem pontos
+    if (this.attempts !== NEVER_SKIP && this.#wipes >= this.attempts) { // acabaram as tentativas: pula, sem pontos
       if (this.lead + 1 >= this.finish) { this.over = true; return; }
       this.#advanceLead(this.lead + 1);
       this.events.push({ type: 'skip', k: this.lead });
@@ -179,8 +184,9 @@ export class Race {
   }
 
   #checkEnd() {
-    const playing = this.racers.some((r) => r.status === 'racing' || r.status === 'out');
-    if (!playing || this.tick >= this.#endsAt) this.over = true;
+    const playing = this.racers.filter((r) => r.status === 'racing' || r.status === 'out');
+    this.#quiet = playing.every((r) => r.away) ? this.#quiet + 1 : 0;
+    if (!playing.length || this.tick >= this.#endsAt || this.#quiet > ticks(RULES.abandoned)) this.over = true;
   }
 
   dispose() { this.sim.dispose(); }

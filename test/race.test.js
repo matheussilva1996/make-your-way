@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadPhysics } from '../shared/physics/colliders.js';
 import { Layout } from '../shared/track/Layout.js';
-import { RULES, TICK_RATE } from '../shared/config/game.js';
+import { NEVER_SKIP, RULES, TICK_RATE } from '../shared/config/game.js';
 import { PIECES } from '../shared/track/pieces/index.js';
 import { dealHand } from '../server/game/hands.js';
 import { Race } from '../server/game/Race.js';
@@ -69,6 +69,40 @@ test('trecho impossível é pulado e parado é eliminado', () => {
   assert.ok(log.some((e) => e.type === 'skip'));
   assert.ok(race.over);
   assert.equal(race.racers[0].points, 0);
+});
+
+// Todos caem de novo assim que voltam; devolve quantas vezes todos caíram.
+function keepFalling(race, seconds) {
+  const fall = (r, racer) => { if (!r.sim.frozen && racer.status === 'racing') lowDrop(racer); return { ...STILL, gas: 1 }; };
+  const log = play(race, { a: fall }, seconds, () => race.over || race.lead > 0);
+  return { log, falls: log.filter((e) => e.type === 'out').length };
+}
+
+test('o trecho é pulado depois do número de tentativas escolhido', () => {
+  for (const attempts of [1, 3]) {
+    const race = new Race(track('reta', 'reta'), ['a'], attempts);
+    const { log, falls } = keepFalling(race, 60);
+    assert.equal(falls, attempts);
+    assert.ok(log.some((e) => e.type === 'skip'));
+  }
+});
+
+test('sem limite: nunca pula nem acaba por tempo, até alguém passar', () => {
+  const race = new Race(track('reta', 'reta'), ['a'], NEVER_SKIP);
+  const { falls } = keepFalling(race, 400);
+  assert.ok(falls > 20, `${falls} quedas`);
+  assert.ok(!race.over && race.lead === 0);
+  play(race, { a: auto }, 40);
+  assert.ok(race.over);
+  assert.equal(race.racers[0].points, 150);
+});
+
+test('sem limite: se todos estão ausentes, a rodada acaba', () => {
+  const race = new Race(track('reta', 'reta'), ['a'], NEVER_SKIP);
+  play(race, {}, 60);
+  assert.ok(!race.over);
+  play(race, {}, 90);
+  assert.ok(race.over);
 });
 
 test('jogador ausente só faz esperar uma vez', () => {

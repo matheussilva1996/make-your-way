@@ -18,7 +18,7 @@ const until = async (check, ms, what) => {
 };
 
 test('limite da sala, partida de 2 rodadas, pontos e volta ao menu', { timeout: 90000 }, async (t) => {
-  const room = new Room({ maxPlayers: 3, maxRounds: 5, defaultRounds: 3, buildSeconds: 20, resultSeconds: 1 });
+  const room = new Room({ maxPlayers: 3, buildSeconds: 20, resultSeconds: 1 });
   const server = createServer();
   const wss = attachSockets(server, room);
   await new Promise((resolve) => { server.listen(0, resolve); });
@@ -36,6 +36,11 @@ test('limite da sala, partida de 2 rodadas, pontos e volta ao menu', { timeout: 
   bots[1].send({ t: 'start' }); // só o anfitrião começa
   bots[0].send({ t: 'rounds', rounds: 2 });
   await until(() => bots[2].state.rounds === 2, 1000, 'rodadas');
+  bots[1].send({ t: 'attempts', attempts: 1 }); // só o anfitrião escolhe
+  bots[0].send({ t: 'attempts', attempts: 7 }); // fora das opções
+  bots[0].send({ t: 'attempts', attempts: 10 });
+  await until(() => bots[2].state.attempts !== 5, 1000, 'tentativas');
+  assert.equal(bots[2].state.attempts, 10);
   assert.equal(room.phase.name, 'lobby');
 
   bots[0].send({ t: 'start' });

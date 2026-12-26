@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { Layout } from '../../shared/track/Layout.js';
-import { PLAYER_COLORS } from '../../shared/config/game.js';
+import { ATTEMPTS, PLAYER_COLORS, ROUNDS } from '../../shared/config/game.js';
 import { findCar } from '../../shared/config/cars.js';
 import { LobbyPhase } from './phases/LobbyPhase.js';
 
@@ -11,13 +11,14 @@ export class Room {
   players = []; // na ordem em que entraram; quem caiu no meio da partida fica com online = false
   layout = new Layout();
   round = 0;
+  rounds = ROUNDS.initial;
+  attempts = ATTEMPTS.initial;
   phase;
   #dirty = false;
   #nextId = 1;
 
   constructor(config) {
     this.config = config;
-    this.rounds = Math.min(config.defaultRounds, config.maxRounds);
     this.phase = new LobbyPhase(this);
   }
 
@@ -93,7 +94,7 @@ export class Room {
     this.#dirty = false;
     const common = {
       t: 'state', phase: this.phase.name, round: this.round, rounds: this.rounds,
-      maxRounds: this.config.maxRounds, maxPlayers: this.config.maxPlayers, host: this.host?.id,
+      attempts: this.attempts, maxPlayers: this.config.maxPlayers, host: this.host?.id,
       players: this.players.map(({ id, name, car, color, score, online }) => ({ id, name, car, color, score, online })),
       layout: this.layout.toJSON(),
     };
