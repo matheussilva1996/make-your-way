@@ -1,0 +1,31 @@
+:root {
+  --ink: #10132a; --panel: #171b38e8; --line: #ffffff24; --text: #f4f6ff; --soft: #b9c0e0;
+  --accent: #ffc928; --danger: #ff5a6a; --radius: 14px;
+  --top: max(10px, env(safe-area-inset-top)); --right: max(12px, env(safe-area-inset-right));
+  --bottom: max(12px, env(safe-area-inset-bottom)); --left: max(12px, env(safe-area-inset-left));
+}
+* { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+html, body { height: 100%; overflow: hidden; background: #7cc4ea; color: var(--text); font-family: system-ui, sans-serif; }
+canvas { position: fixed; inset: 0; display: block; width: 100%; height: 100%; touch-action: none; }
+[hidden] { display: none !important; }
+ul, ol { list-style: none; }
+h2 { font-size: 1rem; font-weight: 700; }
+input { user-select: text; -webkit-user-select: text; }
+
+button { font: inherit; font-weight: 600; color: var(--text); background: #ffffff1a; border: 2px solid var(--line); border-radius: 12px; padding: 10px 14px; cursor: pointer; touch-action: manipulation; }
+button:hover:not(:disabled) { background: #ffffff2b; }
+button:focus-visible, input:focus-visible, summary:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+button:disabled { opacity: .45; cursor: default; }
+button[aria-pressed="true"] { border-color: var(--accent); background: #ffc92833; }
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--ink); font-weight: 800; font-size: 1.1rem; }
+button.primary:hover:not(:disabled) { background: #ffd95e; }
+
+.panel { background: var(--panel); border: 2px solid var(--line); border-radius: var(--radius); padding: 16px; }
+.hint { color: var(--soft); font-size: .88rem; }
+.error { color: var(--danger); font-weight: 600; }
+.error:empty { display: none; }
+
+#sound { position: fixed; top: var(--top); right: var(--right); padding: 6px 10px; background: var(--panel); z-index: 5; }
+#toast, #offline { position: fixed; left: 50%; translate: -50% 0; z-index: 9; padding: 10px 18px; border-radius: 12px; font-weight: 700; background: var(--danger); color: #fff; max-width: calc(100vw - 24px); text-align: center; }
+#toast { top: 22%; }
+#offline { bottom: 50%; }

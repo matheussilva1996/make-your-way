@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#10132a">
+  <meta name="description" content="Corrida multiplayer em que cada jogador constrói um pedaço da pista">
+  <title>Make Your Way</title>
+  <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+</head>
+<body>
+  <canvas id="game"></canvas>
+
+  <main data-screen="join" class="menu" hidden>
+    <h1>Make Your <em>Way</em></h1>
+    <p class="lead">Cada um põe um pedaço da pista. Depois todo mundo corre nela.</p>
+    <form id="joinForm" class="panel">
+      <label for="name">Seu nome</label>
+      <input id="name" maxlength="14" autocomplete="nickname" placeholder="Piloto">
+      <h2>Seu carro</h2>
+      <div id="joinCars"></div>
+      <button id="joinButton" class="primary" disabled>Carregando a física</button>
+      <p id="joinMessage" class="error" role="alert"></p>
+    </form>
+    <a class="credits" href="/creditos.md" target="_blank">Créditos dos modelos 3D</a>
+  </main>
+
+  <main data-screen="lobby" class="menu" hidden>
+    <h1>Make Your <em>Way</em></h1>
+    <section class="panel">
+      <h2 id="seatCount"></h2>
+      <ul id="seats"></ul>
+      <div class="rounds">
+        <h2>Rodadas</h2>
+        <div class="stepper"><button id="roundsLess" aria-label="Menos rodadas">−</button><b id="rounds"></b><button id="roundsMore" aria-label="Mais rodadas">+</button></div>
+        <p id="roundsHint" class="hint"></p>
+      </div>
+      <button id="start" class="primary">Começar</button>
+      <p id="waitHost" class="hint"></p>
+    </section>
+    <section class="panel">
+      <h2>Controle</h2>
+      <div id="modes" class="choices"></div>
+      <p id="modeHint" class="hint"></p>
+      <details><summary>Trocar de carro</summary><div id="lobbyCars"></div></details>
+    </section>
+  </main>
+
+  <div data-screen="build" class="build" hidden>
+    <header>
+      <div><small id="buildRound"></small><h2 id="buildTitle"></h2></div>
+      <b id="buildClock" aria-label="Segundos restantes"></b>
+      <ul id="buildPlayers"></ul>
+    </header>
+    <section id="pieceStep">
+      <div id="pieces" class="cards"></div>
+      <div class="actions"><button id="flip">⇄ Espelhar</button><button id="confirmPiece" class="primary">Encaixar</button></div>
+    </section>
+    <section id="objectStep">
+      <p id="spot"></p>
+      <div id="objects" class="cards"></div>
+      <div class="actions">
+        <button id="previousSegment" aria-label="Trecho anterior">◀</button><button id="nextSegment" aria-label="Próximo trecho">▶</button>
+        <button id="confirmObject" class="primary">Colocar</button><button id="skipObject">Sem objeto</button>
+      </div>
+    </section>
+  </div>
+
+  <div data-screen="hud" id="hud" hidden>
+    <div class="top"><b id="segment"></b><small id="hudRound"></small></div>
+    <ol id="standings"></ol>
+    <div class="tools"><button id="camera" aria-label="Trocar câmera (C)">🎥</button><button id="giveUp" aria-label="Voltar ao checkpoint (R)">↺</button></div>
+    <div id="count"></div>
+    <div id="pops"></div>
+    <div id="feed" aria-live="polite"></div>
+    <p id="behind" hidden>Acelere! Você está ficando para trás</p>
+    <p id="watch"></p>
+    <div class="speed"><b id="speed"></b> km/h</div>
+    <button id="power" hidden><span id="powerIcon"></span><small id="powerName"></small></button>
+    <button id="brake" class="pedal">Freio</button>
+    <button id="gas" class="pedal">Acelera</button>
+  </div>
+
+  <main data-screen="results" class="menu results" hidden>
+    <section class="panel">
+      <h2 id="resultsTitle"></h2>
+      <ol id="bars"></ol>
+      <button id="next" class="primary"></button>
+      <p id="resultsHint" class="hint"></p>
+    </section>
+  </main>
+
+  <button id="sound" aria-label="Ligar ou desligar o som"></button>
+  <p id="toast" role="alert" hidden></p>
+  <p id="offline" role="alert" hidden>Sem conexão com a sala. Tentando voltar…</p>
+  <script type="module" src="/main.js"></script>
+</body>
+</html>

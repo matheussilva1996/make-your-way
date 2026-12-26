@@ -1,0 +1,30 @@
+.build { position: fixed; inset: 0; pointer-events: none; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; padding: var(--top) var(--right) var(--bottom) var(--left); }
+.build > header { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding: 10px 14px; margin-right: 58px; background: var(--panel); border-radius: var(--radius); align-self: flex-start; }
+.build header small { color: var(--soft); }
+.build header h2 { font-size: 1.1rem; }
+#buildClock { font-size: 1.7rem; font-variant-numeric: tabular-nums; min-width: 2.2ch; text-align: center; }
+#buildClock.urgent { color: var(--danger); }
+#buildPlayers { display: flex; flex-wrap: wrap; gap: 6px; font-size: .82rem; font-weight: 700; }
+#buildPlayers li { padding: 3px 10px; border-radius: 99px; border: 2px solid var(--color); }
+#buildPlayers li.done { background: var(--color); color: var(--ink); }
+
+.build section { display: grid; gap: 10px; justify-items: center; }
+.build section > * { pointer-events: auto; }
+.cards { display: flex; gap: 8px; max-width: 100%; overflow-x: auto; padding: 4px; }
+.card { flex: 0 0 148px; display: grid; grid-template-rows: 78px auto 1fr; gap: 3px; padding: 8px 10px; background: var(--panel); text-align: left; color: var(--text); }
+.card[aria-pressed="true"] { background: #2b3160; }
+.card small { color: var(--soft); font-weight: 500; font-size: .78rem; line-height: 1.25; }
+.piece-icon { color: var(--color); display: grid; place-items: center; }
+.piece-icon svg { width: 100%; height: 78px; }
+.object-icon { font-size: 3rem; line-height: 78px; text-align: center; }
+.actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.actions button:not(.primary) { background: var(--panel); }
+.actions .primary { padding-inline: 34px; }
+#spot { background: var(--panel); border-radius: 99px; padding: 6px 16px; font-weight: 600; text-align: center; }
+#spot.error { color: #ffb3ba; }
+@media (max-height: 480px) {
+  .card { grid-template-rows: 46px auto; flex-basis: 124px; padding: 5px 8px; }
+  .card small { display: none; }
+  .piece-icon svg { height: 46px; }
+  .object-icon { font-size: 1.9rem; line-height: 46px; }
+}

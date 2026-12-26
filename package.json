@@ -1,0 +1,27 @@
+{
+  "name": "make-your-way",
+  "version": "0.1.0",
+  "description": "Corrida multiplayer em que cada jogador constrói um pedaço da pista",
+  "type": "module",
+  "scripts": {
+    "dev": "node tools/dev.mjs",
+    "build": "vite build",
+    "start": "node server/index.js",
+    "test": "node --test \"test/*.test.js\"",
+    "bots": "node tools/bots.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@dimforge/rapier3d-compat": "^0.21.0",
+    "three": "^0.188.0",
+    "ws": "^8.23.4"
+  },
+  "devDependencies": {
+    "vite": "^8.4.6"
+  },
+  "imports": {
+    "#shared/*": "./shared/*"
+  }
+}

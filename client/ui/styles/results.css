@@ -1,0 +1,12 @@
+.results { background: #10132a80; }
+.results h2 { font-size: 1.5rem; font-weight: 900; text-align: center; }
+#bars { position: relative; margin: 6px 0; }
+#bars li { position: absolute; inset: 0 0 auto; height: 50px; display: grid; grid-template-columns: 2.4rem 1fr 4.2rem; align-items: center; gap: 8px; transition: transform .9s cubic-bezier(.3, 1.3, .5, 1) .5s; }
+.rank { font-size: 1.35rem; font-weight: 900; text-align: center; }
+.bar { position: relative; height: 100%; border-radius: 10px; overflow: hidden; background: #ffffff14; display: grid; align-content: center; padding: 0 12px; }
+.fill { position: absolute; inset: 0 auto 0 0; background: var(--color); opacity: .62; transition: width 1.1s cubic-bezier(.2, .8, .3, 1); }
+.bar > b, .bar > small { position: relative; line-height: 1.2; text-shadow: 0 1px 3px #000b; white-space: nowrap; }
+.total { font-size: 1.3rem; font-variant-numeric: tabular-nums; text-align: right; }
+#bars .me .bar { outline: 2px solid #fff; outline-offset: -2px; }
+#next { justify-self: center; padding-inline: 34px; }
+#resultsHint { text-align: center; }
