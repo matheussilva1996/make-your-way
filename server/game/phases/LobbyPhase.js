@@ -1,18 +1,20 @@
 import { Layout } from '../../../shared/track/Layout.js';
 import { findCar } from '../../../shared/config/cars.js';
+import { ATTEMPTS, ROUNDS } from '../../../shared/config/game.js';
 import { BuildPhase } from './BuildPhase.js';
 
-// Menu: cada um escolhe o carro e o anfitrião escolhe as rodadas e começa.
+// Menu: cada um escolhe o carro e o anfitrião escolhe as rodadas e as tentativas por trecho, e começa.
 export class LobbyPhase {
   name = 'lobby';
 
   constructor(room) { this.room = room; }
 
-  receive(player, { t, car, rounds }) {
+  receive(player, { t, car, rounds, attempts }) {
     const { room } = this;
     if (t === 'car') player.car = findCar(car).id;
     if (player !== room.host) { room.changed(); return; }
-    if (t === 'rounds' && Number.isInteger(rounds)) room.rounds = Math.min(room.config.maxRounds, Math.max(1, rounds));
+    if (t === 'rounds' && Number.isInteger(rounds)) room.rounds = Math.min(ROUNDS.max, Math.max(1, rounds));
+    if (t === 'attempts' && ATTEMPTS.choices.includes(attempts)) room.attempts = attempts;
     if (t === 'start') {
       room.layout = new Layout();
       room.round = 1;

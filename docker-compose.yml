@@ -6,8 +6,6 @@ services:
     ports: ["${PORT:-3000}:3000"]
     environment:
       MAX_PLAYERS: ${MAX_PLAYERS:-6}
-      MAX_ROUNDS: ${MAX_ROUNDS:-10}
-      DEFAULT_ROUNDS: ${DEFAULT_ROUNDS:-3}
       BUILD_SECONDS: ${BUILD_SECONDS:-60}
       RESULT_SECONDS: ${RESULT_SECONDS:-10}
     restart: unless-stopped
