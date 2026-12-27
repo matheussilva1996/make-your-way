@@ -33,7 +33,7 @@ export class RacePhase {
 
   receive(player, { t, s, d }) {
     if (t === 'in') this.#queues.get(player.id)?.push(s, d);
-    if (t === 'giveUp') this.#race.giveUp(player.id);
+    if (t === 'reset') this.#race.reset(player.id);
   }
 
   tick() {
@@ -50,8 +50,8 @@ export class RacePhase {
   }
 
   #send() {
-    const { racers, tick, boxes, lead } = this.#race;
-    const message = { t: 'snap', k: tick, l: lead, b: boxes.join(''), c: racers.map((racer, i) => packCar(i, racer, this.#queues.get(racer.id).ack)) };
+    const { racers, tick, boxes, lead, deadlines } = this.#race;
+    const message = { t: 'snap', k: tick, l: lead, d: deadlines, b: boxes.join(''), c: racers.map((racer, i) => packCar(i, racer, this.#queues.get(racer.id).ack)) };
     if (this.#events.length) message.e = this.#events;
     this.#events = [];
     this.room.broadcast(message);

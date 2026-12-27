@@ -76,10 +76,10 @@ export class App {
 
   #bindKeys() {
     const race = (action) => () => { if (this.#session instanceof RaceSession) this.#session[action](); };
-    const actions = { c: race('nextCamera'), r: race('giveUp'), ' ': () => this.input.usePower() };
+    const actions = { c: race('nextCamera'), r: race('resetCar'), ' ': () => this.input.usePower() };
     window.addEventListener('keydown', (event) => { if (!event.repeat && event.target.tagName !== 'INPUT') actions[event.key.toLowerCase()]?.(); });
     $('#camera').addEventListener('click', race('nextCamera'));
-    $('#giveUp').addEventListener('click', race('giveUp'));
+    $('#resetCar').addEventListener('click', race('resetCar'));
     $('#power').addEventListener('pointerdown', () => this.input.usePower());
     const sound = $('#sound');
     const label = (muted) => { sound.textContent = muted ? '🔇' : '🔊'; };

@@ -26,13 +26,21 @@
 #powerIcon { font-size: 2rem; line-height: 1.1; }
 #powerName { font-size: .68rem; line-height: 1.05; }
 
-.pedal { bottom: var(--bottom); height: 108px; width: 96px; background: #10132aa8; touch-action: none; text-shadow: none; }
-#brake { left: var(--left); }
-#gas { right: var(--right); }
-#brake.pressed { background: var(--danger); }
-#gas.on { background: #2bb673; border-color: #9dffd0; }
+/* pedais iguais aos do need-4ever: o botão é a área de toque (não se mexe); o span é a chapa de metal, que afunda */
+#hud .pedal { bottom: var(--bottom); padding: 8px; background: none; border: none; touch-action: none; perspective: 320px; }
+.pedal span { display: block; border: 2px solid #e8ebef; border-radius: 12px; transform-origin: 50% 100%; transform: rotateX(16deg); transition: transform .08s, filter .08s; box-shadow: 0 8px 0 #2a2d33, 0 14px 18px #000a, inset 0 0 0 3px #0003; }
+.pedal.pressed span, .pedal.on span { transform: rotateX(38deg) translateY(4px); filter: brightness(.8); box-shadow: 0 3px 0 #2a2d33, 0 5px 8px #000a, inset 0 0 0 3px #0003; }
+#brake { left: max(8px, env(safe-area-inset-left)); }
+#gas { right: max(8px, env(safe-area-inset-right)); }
+/* freio: largo, com frisos de borracha; acelerador: alto e estreito, com furos */
+#brake span { width: 108px; height: 84px; background: repeating-linear-gradient(#0000 0 8px, #17191d 8px 15px) 50% 50% / 80px 53px no-repeat, linear-gradient(160deg, #d5d9de, #878d96); }
+#gas span { width: 70px; height: 132px; background: radial-gradient(circle, #17191d 0 5px, #0000 6px) 50% 50% / 24px 24px no-repeat, linear-gradient(160deg, #d5d9de, #878d96); background-size: 24px 24px, auto; background-repeat: space, no-repeat; background-origin: content-box, border-box; padding: 8px; }
+#brake.pressed span { border-color: #ff6a5a; }
+#gas.pressed span, #gas.on span { border-color: #7dffb8; }
+#gas.on span { filter: none; animation: gas 0.9s ease-in-out infinite alternate; }
+@keyframes gas { from { box-shadow: 0 3px 0 #2a2d33, 0 0 6px #2bb673; } to { box-shadow: 0 3px 0 #2a2d33, 0 0 26px 4px #2bb673; } }
 #hud[data-mode="keys"] .pedal { display: none; }
-#hud:not([data-mode="keys"]) #power { bottom: calc(var(--bottom) + 122px); }
+#hud:not([data-mode="keys"]) #power { bottom: calc(var(--bottom) + 166px); }
 @media (max-width: 560px) {
   #hud .top { top: calc(var(--top) + 46px); }
   #feed { top: calc(var(--top) + 104px); }
@@ -40,3 +48,4 @@
   #standings li { min-width: 104px; }
 }
 @media (prefers-reduced-motion: reduce) { #count.pop, .points { animation-duration: .01s; } .points { animation: none; } }
+@media (max-width: 420px) { #hud:not([data-mode="keys"]) .speed { left: calc(50% + 15px); font-size: .75rem; white-space: nowrap; } #hud:not([data-mode="keys"]) #speed { font-size: 1.8rem; } }

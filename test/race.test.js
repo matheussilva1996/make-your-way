@@ -150,3 +150,49 @@ test('trechos chegando embalado: o piloto automático quase nunca cai', () => {
   }
   assert.ok(falls <= 4, `${falls} quedas em 72 trechos`);
 });
+
+const flip = (racer) => racer.car.body.setRotation({ x: 0, y: 0, z: 1, w: 0 }, true);
+
+test('carro capotado é desvirado sozinho, sem ser eliminado', () => {
+  const race = new Race(track('reta', 'reta'), ['a']);
+  play(race, {}, 5, () => !race.sim.frozen);
+  flip(race.racers[0]);
+  const log = play(race, {}, 6, () => race.events.some((e) => e.type === 'reset'));
+  assert.ok(log.some((e) => e.type === 'reset'));
+  assert.ok(!log.some((e) => e.type === 'out'));
+  play(race, {}, 1);
+  assert.ok(race.racers[0].car.up.y > 0.9);
+});
+
+test('R desvira na hora, respeita o intervalo e não vale em alta velocidade', () => {
+  const race = new Race(track('reta', 'reta'), ['a']);
+  const [a] = race.racers;
+  play(race, {}, 5, () => !race.sim.frozen);
+  flip(a);
+  play(race, {}, 1);
+  race.reset('a');
+  race.step();
+  assert.ok(race.events.some((e) => e.type === 'reset'));
+  assert.ok(a.car.up.y > 0.9 && a.status === 'racing' && a.car.checkpoint === 0);
+  race.reset('a');
+  race.step();
+  assert.ok(!race.events.some((e) => e.type === 'reset'), 'intervalo');
+  play(race, { a: auto }, 4);
+  race.reset('a');
+  race.step();
+  assert.ok(!race.events.some((e) => e.type === 'reset'), 'veloz');
+});
+
+test('quem não passa o checkpoint a tempo é levado até ele, sem os pontos', () => {
+  const race = new Race(track('reta', 'reta', 'reta', 'reta'), ['a', 'b']);
+  const [a, b] = race.racers;
+  const crawl = () => { b.idle = 0; return STILL; }; // fica para trás sem ser eliminado por parado
+  play(race, { a: auto, b: crawl }, 20, () => a.car.checkpoint === 1);
+  race.leave('a'); // o líder para de abrir novos prazos
+  const reached = race.tick;
+  const log = play(race, { b: crawl }, RULES.catchUp + 2, () => b.car.checkpoint === 1);
+  assert.equal(b.car.checkpoint, 1);
+  assert.ok((race.tick - reached) / TICK_RATE >= RULES.catchUp - 0.5);
+  assert.ok(log.some((e) => e.type === 'pulled' && e.car === 'b'));
+  assert.equal(b.points, 0);
+});
