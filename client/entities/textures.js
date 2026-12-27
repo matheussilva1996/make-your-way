@@ -62,3 +62,45 @@ export const text = (value, { size = [256, 64], color = '#fff', background, font
   ctx.fillStyle = color;
   ctx.fillText(value, w / 2, h / 2 + 2, w - 16);
 });
+
+const speckle = (ctx, w, count, colors, size = 3) => {
+  for (let i = 0; i < count; i++) { ctx.fillStyle = colors[i % colors.length]; ctx.fillRect(Math.random() * w, Math.random() * w, size, size); }
+};
+
+// Chãos dos cenários.
+export const snowfield = () => drawn('snow', [256, 256], (ctx, w) => {
+  ctx.fillStyle = '#eaf2fb';
+  ctx.fillRect(0, 0, w, w);
+  speckle(ctx, w, 700, ['#ffffff', '#d6e4f3'], 5);
+}, true);
+
+export const sand = () => drawn('sand', [256, 256], (ctx, w) => {
+  ctx.fillStyle = '#e3b574';
+  ctx.fillRect(0, 0, w, w);
+  ctx.lineWidth = 5;
+  for (let y = 0; y < 8; y++) { // ondas que emendam nas bordas
+    ctx.strokeStyle = y % 2 ? '#d3a05e' : '#efc88c';
+    ctx.beginPath();
+    for (let x = 0; x <= w; x += 8) ctx.lineTo(x, y * 32 + 16 + Math.sin((x / w) * Math.PI * 4 + y) * 7);
+    ctx.stroke();
+  }
+}, true);
+
+export const asphaltGrid = () => drawn('streets', [256, 256], (ctx, w) => {
+  ctx.fillStyle = '#2a2740';
+  ctx.fillRect(0, 0, w, w);
+  ctx.fillStyle = '#3d3858';
+  ctx.fillRect(26, 26, w - 52, w - 52);
+  ctx.fillStyle = '#ffcf87';
+  for (let i = 0; i < 8; i++) { ctx.fillRect(10, i * 32 + 14, 5, 5); ctx.fillRect(i * 32 + 14, 10, 5, 5); }
+}, true);
+
+// Fachada: 8 x 8 janelas, umas acesas. O canto (0, 0) é parede lisa, usado no telhado.
+export const windows = () => drawn('windows', [128, 128], (ctx, w) => {
+  ctx.fillStyle = '#26233d';
+  ctx.fillRect(0, 0, w, w);
+  for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) {
+    ctx.fillStyle = ['#ffd58a', '#3a3660', '#3a3660', '#ffb765', '#4a4678', '#3a3660'][(x * 5 + y * 3 + ((x * y) % 7)) % 6];
+    ctx.fillRect(x * 16 + 4, y * 16 + 3, 9, 9);
+  }
+}, true);

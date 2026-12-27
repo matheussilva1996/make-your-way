@@ -1,5 +1,6 @@
 import { SNAPSHOT_EVERY, TICK_RATE } from '../../../shared/config/game.js';
 import { packCar } from '../../../shared/protocol.js';
+import { addStats } from '../awards.js';
 import { InputQueue } from '../InputQueue.js';
 import { botInput } from '../bots.js';
 import { Race } from '../Race.js';
@@ -52,17 +53,24 @@ export class RacePhase {
   #send() {
     const { racers, tick, boxes, lead, deadlines } = this.#race;
     const message = { t: 'snap', k: tick, l: lead, d: deadlines, b: boxes.join(''), c: racers.map((racer, i) => packCar(i, racer, this.#queues.get(racer.id).ack)) };
+    const { hazards } = this.#race.sim;
+    if (!hazards.empty) message.h = hazards.pack();
     if (this.#events.length) message.e = this.#events;
     this.#events = [];
     this.room.broadcast(message);
   }
 
   #finish() {
+    const best = this.#race.recorder.finish();
+    if (best && best.score > (this.room.bestCrash?.score ?? 0)) {
+      this.room.bestCrash = { ...best, layout: structuredClone(this.room.layout.toJSON()), wet: this.room.wet };
+    }
     const rows = this.room.players.map((player) => {
       const racer = this.#race.find(player.id);
       const gained = racer?.points ?? 0;
       const row = { id: player.id, before: player.score, gained, segments: racer?.segments ?? 0, place: racer?.place ?? 0 };
       player.score += gained;
+      if (racer) addStats(player.stats, racer.stats);
       return row;
     });
     this.room.setPhase(new ResultsPhase(this.room, rows));

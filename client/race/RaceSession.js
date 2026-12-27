@@ -5,6 +5,8 @@ import { packInput } from '#shared/protocol.js';
 import { CarView } from '../entities/CarView.js';
 import { Effects } from '../entities/Effects.js';
 import { ItemBoxes } from '../world/ItemBoxes.js';
+import { buzz } from '../device/haptics.js';
+import { HazardsView } from './HazardsView.js';
 import { CameraRig } from './CameraRig.js';
 import { Prediction } from './Prediction.js';
 
@@ -23,9 +25,10 @@ export class RaceSession {
     Object.assign(this, { stage, track, input, audio, hud, send, state, layout, me });
     this.players = new Map(state.players.map((player) => [player.id, player]));
     this.prediction = new Prediction(layout, state.grid, me, state.goTick);
-    for (const id of state.grid) this.#views.set(id, new CarView(stage.scene, this.players.get(id), id === me));
+    for (const id of state.grid) this.#views.set(id, new CarView(stage.scene, this.players.get(id), id === me, stage.theme.dark));
     this.effects = new Effects(stage.scene);
     this.itemBoxes = new ItemBoxes(stage.scene, layout);
+    this.hazards = new HazardsView(stage.scene);
     this.camera = new CameraRig(stage.camera);
     this.#watching = me;
     input.start();
@@ -47,17 +50,27 @@ export class RaceSession {
     if (event.type === 'out') {
       effects.explode(car.position);
       audio.explosion(mine ? 1 : 0.35);
-      if (mine) this.camera.shake(1.2);
-      hud.feed(mine ? `Você saiu: ${event.reason}` : `${name} saiu: ${event.reason}`, mine);
+      if (mine) { this.camera.shake(1.2); buzz('out'); }
+      const guilty = event.by === me ? ' (culpa sua 😈)' : event.by ? ` (culpa de ${this.players.get(event.by)?.name ?? 'alguém'})` : '';
+      hud.feed(`${mine ? 'Você' : name} saiu: ${event.reason}${guilty}`, mine || event.by === me);
     }
-    if (event.type === 'checkpoint' && mine) { hud.points(50); audio.checkpoint(); }
+    if (event.type === 'checkpoint' && mine) { if (event.points) hud.points(event.points); audio.checkpoint(); buzz('checkpoint'); }
     if (event.type === 'finish') {
       hud.feed(mine ? `Você chegou em ${event.place}º!` : `${name} chegou em ${event.place}º`, mine);
-      if (mine) { audio.finish(); if (event.place === 1) hud.points(50, 'chegou em 1º'); }
+      if (mine) { audio.finish(); buzz('finish'); if (event.place === 1) hud.points(50, 'chegou em 1º'); }
     }
     if (event.type === 'power') {
       if (event.power === 'onda') effects.shockwave(car.position);
       audio.power(event.power, mine ? 1 : 0.4);
+      if (mine) buzz('power');
+      if (event.power === 'troca') this.#onSwap(event, name);
+    }
+    if (event.type === 'hit') {
+      if (event.blocked) audio.beep(300, 0.2);
+      else { effects.explode(car.position); audio.explosion(mine ? 0.9 : 0.35); }
+      if (mine) { buzz('hit'); if (!event.blocked) this.camera.shake(1); }
+      const by = event.by === me ? 'Seu míssil' : `O míssil de ${this.players.get(event.by)?.name ?? 'alguém'}`;
+      if (mine || event.by === me) hud.feed(`${by} ${event.blocked ? 'bateu no escudo' : `acertou ${mine ? 'você' : name}`}`, true);
     }
     if (event.type === 'back' && mine) { this.camera.cut(); audio.beep(660, 0.15); }
     if (event.type === 'reset' && mine) { this.camera.cut(); audio.beep(660, 0.15); hud.feed('Carro desvirado', true); }
@@ -65,7 +78,15 @@ export class RaceSession {
     if (event.type === 'skip') hud.feed('Trecho pulado: ninguém conseguiu passar', true);
     if (event.type === 'bounce') { audio.bounce(mine ? 1 : 0.3); if (mine) this.camera.shake(0.7); }
     if (event.type === 'jump') audio.bounce(mine ? 0.7 : 0.2);
-    if (event.type === 'box' && mine) audio.beep(980, 0.12);
+    if (event.type === 'box' && mine) { audio.beep(980, 0.12); buzz('box'); }
+  }
+
+  #onSwap({ car, with: other, blocked }, name) {
+    const { hud, me } = this;
+    const leader = this.players.get(other)?.name;
+    if (blocked) { if (car === me || other === me) hud.feed(`${other === me ? 'Seu escudo' : `O escudo de ${leader}`} impediu a troca`, true); return; }
+    if (car === me || other === me) this.camera.cut();
+    if (other === me) { buzz('hit'); hud.feed(`${name} trocou de lugar com você!`, true); } else hud.feed(`${car === me ? 'Você' : name} trocou de lugar com ${leader}`, car === me);
   }
 
   frame(dt) {
@@ -79,10 +100,11 @@ export class RaceSession {
     const alpha = this.#clock / DT;
     for (const [id, view] of this.#views) {
       const car = prediction.sim.cars.get(id);
-      view.update(prediction.pose(id, alpha), { visible: car.active, turbo: car.turbo > 0, ghost: car.ghost > 0 && !car.braking }, this.stage.camera.position);
+      view.update(prediction.pose(id, alpha), { visible: car.active, turbo: car.turbo > 0, ghost: car.ghost > 0 && !car.braking, shield: car.shield, onGround: car.grounded > 0 }, this.stage.camera.position);
     }
     this.track.update(prediction.sim.tick + alpha);
     this.itemBoxes.update(this.#boxes);
+    this.hazards.update(prediction.sim);
     this.effects.update(dt);
     return this.#follow(dt, alpha);
   }
@@ -93,7 +115,7 @@ export class RaceSession {
     const before = this.prediction.myCar?.velocity;
     const seq = this.prediction.step(input);
     if (!this.prediction.myCar) return;
-    if (racing) this.#feelImpact(before, this.prediction.myCar.velocity);
+    if (racing && !input.use) this.#feelImpact(before, this.prediction.myCar.velocity);
     this.#outbox.push(packInput(input));
     if (this.#outbox.length < SEND_EVERY) return;
     this.send({ t: 'in', s: seq - this.#outbox.length + 1, d: this.#outbox });
@@ -105,6 +127,7 @@ export class RaceSession {
     const hit = Math.hypot(b.x - a.x, b.z - a.z);
     if (hit < 4) return;
     this.audio.crash(Math.min(1, hit / 16));
+    buzz('crash', Math.min(1, hit / 20));
     this.camera.shake(Math.min(0.8, hit / 20));
   }
 
@@ -158,6 +181,8 @@ export class RaceSession {
   dispose() {
     for (const view of this.#views.values()) view.dispose();
     this.itemBoxes.dispose();
+    this.hazards.dispose();
+    this.effects.dispose();
     this.prediction.dispose();
     this.audio.engine(0, 0, false);
     this.hud.stop();

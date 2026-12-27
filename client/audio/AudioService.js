@@ -1,4 +1,4 @@
-import { burst, tone } from './effects.js';
+import { burst, hiss, tone } from './effects.js';
 
 const GEARS = [0, 9, 17, 26, 36, 60]; // velocidade (m/s) em que cada marcha termina
 
@@ -21,6 +21,14 @@ export class AudioService {
     this.#engine = this.#createEngine();
     document.addEventListener('visibilitychange', () => (document.hidden ? this.#context.suspend() : this.#context.resume()));
   }
+
+  // Chuva: um chiado baixo e contínuo.
+  rain(on) {
+    if (!this.#context || on === Boolean(this.#rain)) return;
+    this.#rain?.stop();
+    this.#rain = on ? hiss(this.#context, this.#out, 0.05) : null;
+  }
+  #rain = null;
 
   toggle() {
     this.#muted = !this.#muted;
@@ -84,6 +92,10 @@ export class AudioService {
   power(id, level) {
     if (id === 'turbo') this.#play([[burst, { type: 'highpass', from: 500, to: 4500, peak: 0.5 * level, attack: 0.05, duration: 0.8 }]]);
     else if (id === 'onda') this.#play([[tone, { from: 320, to: 40, peak: 0.9 * level, duration: 0.5 }], [burst, { type: 'lowpass', from: 3000, to: 120, peak: 0.6 * level, duration: 0.45 }]]);
+    else if (id === 'missil') this.#play([[burst, { type: 'bandpass', from: 700, to: 2600, peak: 0.7 * level, attack: 0.03, duration: 0.7 }]]);
+    else if (id === 'escudo') this.#play([[tone, { type: 'triangle', from: 300, to: 900, peak: 0.35 * level, duration: 0.45 }]]);
+    else if (id === 'mancha') this.#play([[tone, { from: 260, to: 90, peak: 0.5 * level, duration: 0.3 }]]);
+    else if (id === 'troca') this.#play([[tone, { type: 'triangle', from: 300, to: 1100, peak: 0.35 * level, duration: 0.25 }], [tone, { type: 'triangle', from: 1100, to: 300, peak: 0.35 * level, duration: 0.25, delay: 0.2 }]]);
     else this.bounce(level);
   }
 }

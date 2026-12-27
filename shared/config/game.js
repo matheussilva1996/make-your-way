@@ -46,6 +46,29 @@ export const WALLS = {
   },
 };
 
+// Onde a pista fica, escolhido pelo anfitrião. Só muda o visual (client/world/themes.js).
+export const SCENES = {
+  initial: 'mar',
+  choices: {
+    mar: { label: '🌊 Mar', hint: 'Dia de sol sobre o oceano' },
+    noite: { label: '🌙 Noite', hint: 'Lua, estrelas e muretas de neon' },
+    neve: { label: '🏔️ Neve', hint: 'Montanhas e pinheiros gelados' },
+    deserto: { label: '🏜️ Deserto', hint: 'Pirâmides e paredões de pedra' },
+    cidade: { label: '🌆 Cidade', hint: 'Entre os prédios, no fim da tarde' },
+  },
+};
+
+// Chuva muda a aderência (WET_GRIP em physics.js).
+export const WEATHER = {
+  initial: 'seco',
+  wetChance: 0.45, // em "surpresa", chance de chover em cada rodada
+  choices: {
+    seco: { label: '☀️ Seco', hint: 'Aderência normal' },
+    chuva: { label: '🌧️ Chuva', hint: 'Pista molhada: o carro escorrega mais (na neve, cai neve)' },
+    surpresa: { label: '🎲 Surpresa', hint: 'Sorteado a cada rodada' },
+  },
+};
+
 export const HAND = { pieces: 5, objects: 4 }; // opções sorteadas para cada jogador a cada rodada
 
 export const PLAYER_COLORS = ['#ff5a36', '#2f9bff', '#ffc928', '#39c46a', '#c063ff', '#ff6fb5', '#28d4d0', '#ff9a3c', '#a7e34b', '#8f9bff'];

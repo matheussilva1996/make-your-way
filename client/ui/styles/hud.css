@@ -55,6 +55,7 @@
 }
 @media (prefers-reduced-motion: reduce) { #count.pop, .points { animation-duration: .01s; } .points { animation: none; } }
 @media (max-width: 420px) { #hud:not([data-mode="keys"]) .speed { left: calc(50% + 15px); font-size: .75rem; white-space: nowrap; } #hud:not([data-mode="keys"]) #speed { font-size: 1.8rem; } }
+@media (min-width: 561px) { #hud[data-mode="wheel"] #watch { inset-inline: 220px 240px; } }
 @media (max-width: 560px) {
   #hud[data-mode="wheel"] .speed { left: 84px; bottom: calc(var(--bottom) + 176px); }
   #hud[data-mode="wheel"] #watch { bottom: calc(var(--bottom) + 236px); }

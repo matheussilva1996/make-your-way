@@ -1,6 +1,7 @@
 // Física dos carros. Todos os carros correm iguais: a diferença é só o visual.
 // Acelerações em m/s² e velocidades em m/s; a massa só importa nas batidas.
 export const DT = 1 / 60;
+export const WET_GRIP = 0.72; // aderência com chuva (ou neve caindo)
 export const GRAVITY = 20; // o dobro do real: saltos mais secos, bons de controlar
 
 // Quem encosta em quem (grupos de colisão do Rapier: participa << 16 | encosta em)

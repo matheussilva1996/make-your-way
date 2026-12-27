@@ -10,3 +10,32 @@
 #bars .me .bar { outline: 2px solid #fff; outline-offset: -2px; }
 #next { justify-self: center; padding-inline: 34px; }
 #resultsHint { text-align: center; }
+
+/* fim da partida: o pódio 3D fica à esquerda (deitado) ou em cima (em pé), e o ranking no resto */
+.results.replaying { background: none; }
+.results.replaying .panel, .results.replaying::before { display: none; }
+#replay { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 10px; }
+@media (orientation: portrait) { #replay { margin-top: 48px; } }
+#replay b { padding: 6px 16px; border-radius: 99px; background: var(--ink); font-size: 1.1rem; }
+#replay button { background: var(--panel); }
+.results.final:not(.replaying) { background: none; pointer-events: none; }
+.results.final .panel { pointer-events: auto; overflow-y: auto; }
+#awards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+#awards:empty { display: none; }
+#awards li { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 10px; background: #ffffff14; }
+#awards span { font-size: 1.5rem; }
+#awards div { display: grid; line-height: 1.2; min-width: 0; }
+#awards b { overflow-wrap: anywhere; }
+#awards small { color: var(--soft); font-size: .76rem; }
+@media (orientation: landscape) {
+  .results.final { align-items: flex-end; }
+  .results.final .panel { width: min(520px, 50vw); max-height: calc(100vh - var(--top) - var(--bottom) - 64px); max-height: calc(100dvh - var(--top) - var(--bottom) - 64px); margin-top: 44px; }
+}
+@media (orientation: portrait) {
+  .results.final::after { display: none; }
+  .results.final .panel { max-height: 52vh; }
+}
+/* prêmios antes da lista e botão sempre à mão, mesmo com o painel rolando */
+.results.final #resultsTitle { order: -2; }
+.results.final #awards { order: -1; }
+.results.final #next { position: sticky; bottom: 0; z-index: 1; }

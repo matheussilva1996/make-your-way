@@ -12,8 +12,10 @@ export class Layout {
   segments = [];
 
   // walls: 'trecho' (como cada trecho foi desenhado), 'todas' ou 'nenhuma'.
-  constructor(entries = [], { walls = 'trecho' } = {}) {
+  // wet: pista molhada.
+  constructor(entries = [], { walls = 'trecho', wet = false } = {}) {
     this.walls = walls;
+    this.wet = wet;
     this.#append({ piece: START.id, flip: false, objects: [] });
     for (const entry of entries) this.add(entry);
   }
