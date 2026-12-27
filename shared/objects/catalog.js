@@ -1,11 +1,12 @@
 // Objetos que os jogadores põem na pista. Medidas em metros, no espaço do objeto: x para a direita da pista,
 // y para cima e -z para a frente.
 // area: caixa em que o objeto age (meia largura, altura, meio comprimento). wide: ocupa a largura toda da pista.
+// open: vento e aderência onde não há mureta do lado para onde ele sopra (dá para passar contraesterçando).
 // solid: corpo que bate no carro (SolidObjects.js). Os outros só agem na área (effects.js).
 export const OBJECTS = [
   { id: 'borracha', name: 'Borracha', icon: '🟠', hint: 'Encostou, voou longe', radius: 1.25, kick: 21, lift: 5 },
   { id: 'gelo', name: 'Gelo', icon: '🧊', hint: 'Quase sem aderência', area: { x: 6, y: 1.6, z: 7 }, wide: true, grip: 0.1 },
-  { id: 'ventilador', name: 'Ventilador', icon: '🌀', hint: 'Sopra os carros para o outro lado', area: { x: 12, y: 3.4, z: 5.5 }, wide: true, wind: 38, grip: 0.15 },
+  { id: 'ventilador', name: 'Ventilador', icon: '🌀', hint: 'Sopra os carros para o outro lado', area: { x: 12, y: 3.4, z: 5.5 }, wide: true, wind: 38, grip: 0.15, open: { wind: 26, grip: 0.3 } },
   { id: 'fogo', name: 'Fogo', icon: '🔥', hint: 'Queima quem passar com ele aceso', area: { x: 2.6, y: 2.6, z: 1.3 }, cycle: { on: 1.5, off: 1.5 } },
   { id: 'barra', name: 'Barra giratória', icon: '🌪️', hint: 'Gira e varre a pista', solid: 'spinner', reach: 4.6, spin: 1.9 },
   { id: 'parede', name: 'Parede móvel', icon: '🧱', hint: 'Vai e volta de um lado ao outro', solid: 'slider', travel: 3.4, period: 3.6, wide: true },

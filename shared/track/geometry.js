@@ -1,5 +1,5 @@
 import { addScaled } from '../math/vec.js';
-import { onFrame } from './frames.js';
+import { hasRail, onFrame } from './frames.js';
 
 const THICKNESS = 0.7;
 const RAIL = { width: 0.4, height: 1.05 };
@@ -50,7 +50,6 @@ function extrude(mesh, strip, section, open = false) {
   }
 }
 
-const hasRail = (side) => (frame) => frame.rail === 'both' || frame.rail === side;
 
 // Piso (só o tampo), laje (lados e fundo) e muretas de um trecho.
 export function segmentMeshes({ frames, piece }) {
@@ -68,7 +67,7 @@ export function segmentMeshes({ frames, piece }) {
     extrude(slab, strip, (f) => [[f.from, 0], [f.to, 0], [f.to, -THICKNESS], [f.from, -THICKNESS]], true);
   }
   for (const [side, edge, dir] of [['left', (f) => f.from, 1], ['right', (f) => f.to, -1]]) {
-    for (const strip of strips(frames, hasRail(side))) {
+    for (const strip of strips(frames, (frame) => hasRail(frame, side))) {
       extrude(rails, strip, (f) => {
         const [a, b] = [edge(f), edge(f) + dir * RAIL.width].sort((x, y) => x - y);
         return [[a, RAIL.height], [b, RAIL.height], [b, -0.1], [a, -0.1]];

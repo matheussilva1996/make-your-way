@@ -38,8 +38,8 @@ Esses números ficam em `shared/config/game.js`.
 **Sair:** o botão fica no alto da tela e pede um segundo toque. No menu da sala dá para entrar de novo na hora. No
 meio de uma partida, quem saiu espera na tela inicial até ela terminar ou até todas as pessoas saírem (bots não contam).
 
-**Controles** (escolhidos na sala, cada um com sua sensibilidade de 1 a 5): setas/WASD, volante na tela ou inclinar o celular. Espaço usa o poder das caixas "?", C troca a câmera (perseguição ou aérea) e R (ou ↺) desvira o carro.
-O volante fica à esquerda (gire com o polegar; soltou, ele centraliza) e os dois pedais à direita.
+**Controles** (escolhidos na sala, cada um com sua sensibilidade de 1 a 5): setas/WASD, setas na tela ou inclinar o celular. Espaço usa o poder das caixas "?", C troca a câmera (perseguição ou aérea) e R (ou ↺) desvira o carro.
+As setas ficam à esquerda (dá para escorregar o polegar de uma para a outra) e os dois pedais à direita.
 No celular, frear solta o acelerador; um toque no acelerador trava, outro solta, e segurando ele acelera só com o dedo em cima.
 
 | Poder | O que faz |

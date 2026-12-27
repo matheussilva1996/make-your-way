@@ -82,3 +82,5 @@ export function nearest(frames, point) {
 }
 
 export const onFrame = (frame, x, y) => addScaled(addScaled(frame.p, frame.right, x), frame.up, y);
+
+export const hasRail = ({ rail }, side) => rail === 'both' || rail === side;

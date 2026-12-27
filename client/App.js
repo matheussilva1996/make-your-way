@@ -37,7 +37,7 @@ export class App {
     this.stage = new Stage(this.#canvas);
     this.stage.setQuality(this.#profile.quality);
     this.track = new TrackView(this.stage.scene);
-    this.input = new InputController($('#wheel'), $('#brake'), $('#gas'));
+    this.input = new InputController($('#arrows'), $('#brake'), $('#gas'));
     this.input.mode = this.#profile.mode;
     this.input.sens = this.#profile.sens;
     const send = (message) => this.#connection.send(message);
@@ -154,7 +154,6 @@ export class App {
   #backToStart(waiting = false) {
     this.#me = null;
     keepAwake(false);
-    this.#audio.rain(false);
     this.#phase = 'join';
     this.#menuScene();
     this.views.join.message('');
@@ -189,7 +188,6 @@ export class App {
     this.#round = state.round;
     const colors = Object.fromEntries(state.players.map(({ id, color }) => [id, color]));
     if (entering) this.#endSession();
-    this.#audio.rain(state.phase === 'race' && state.wet);
     if (state.phase === 'lobby') {
       this.#replay = null;
       if (entering || this.#look !== state.scene + state.wet) this.#menuScene(state);

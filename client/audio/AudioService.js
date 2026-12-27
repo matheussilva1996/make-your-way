@@ -1,4 +1,4 @@
-import { burst, hiss, tone } from './effects.js';
+import { burst, tone } from './effects.js';
 
 const GEARS = [0, 9, 17, 26, 36, 60]; // velocidade (m/s) em que cada marcha termina
 
@@ -21,14 +21,6 @@ export class AudioService {
     this.#engine = this.#createEngine();
     document.addEventListener('visibilitychange', () => (document.hidden ? this.#context.suspend() : this.#context.resume()));
   }
-
-  // Chuva: um chiado baixo e contínuo.
-  rain(on) {
-    if (!this.#context || on === Boolean(this.#rain)) return;
-    this.#rain?.stop();
-    this.#rain = on ? hiss(this.#context, this.#out, 0.05) : null;
-  }
-  #rain = null;
 
   toggle() {
     this.#muted = !this.#muted;

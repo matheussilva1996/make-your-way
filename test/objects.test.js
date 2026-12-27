@@ -7,6 +7,7 @@ import { OBJECTS } from '../shared/objects/catalog.js';
 import { placementError, snap } from '../shared/objects/placement.js';
 import { usePower } from '../shared/physics/powers.js';
 import { length } from '../shared/math/vec.js';
+import { autopilot } from '../server/game/driver.js';
 
 await loadPhysics();
 const GAS = { steer: 0, gas: 1, brake: 0, use: 0 };
@@ -43,6 +44,25 @@ test('borracha joga para fora', () => {
   assert.ok(seen.side > 5, `só ${seen.side} m para o lado`);
 });
 test('ventilador sopra para o lado contrário', () => assert.ok(hit('ventilador', 1).side > 2));
+test('ventilador sem mureta: contraesterçando dá para passar; com mureta ele sopra mais forte', () => {
+  const cross = (x, cruise) => {
+    const objects = [{ type: 'ventilador', s: 36, x }];
+    const sim = new Simulation(new Layout([{ piece: 'reta', flip: false, objects }, { piece: 'reta', flip: false }], { walls: 'nenhuma' }));
+    const car = sim.addCar('a');
+    car.place(sim.layout.spawn(0, 0), 0);
+    for (let i = 0; i < 60 * 20; i++) {
+      car.input = autopilot(sim, car, { cruise });
+      sim.step();
+      const { segment, s } = sim.locate(car);
+      if (car.position.y < 55) return false;
+      if (segment === 2 && s > 20) return true;
+    }
+    return false;
+  };
+  for (const x of [-1, 1]) for (const cruise of [26, 60]) assert.ok(cross(x, cruise), `lado ${x} a ${cruise} m/s`);
+  const { wind, open } = OBJECTS.find(({ id }) => id === 'ventilador');
+  assert.ok(open.wind < wind);
+});
 test('fogo queima só quando aceso', () => {
   const results = Array.from({ length: 12 }, (_, i) => hit('fogo', 0, 110, i * 15).events.has('burn'));
   assert.ok(results.includes(true) && results.includes(false));

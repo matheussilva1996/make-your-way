@@ -145,7 +145,7 @@ export class Simulation {
     const surface = { grip: this.grip, frame: spot.frame, frameX: spot.x, frameHeight: Math.abs(spot.y), boosted: Boolean(spot.frame.turbo) && Math.abs(spot.y) < 1.6 };
     for (const entry of [...this.#objects, ...this.hazards.spills]) {
       if (length(sub(entry.pose.position, car.position)) > NEAR) continue;
-      const effect = applyEffect(entry, car, this.tick);
+      const effect = applyEffect(entry, car, this.tick, spot.frame);
       if (effect && entry.owner) car.blame = { by: entry.owner, tick: this.tick };
       if (effect?.grip !== undefined) surface.grip = Math.min(surface.grip, effect.grip);
       if (effect?.boosted) surface.boosted = true;

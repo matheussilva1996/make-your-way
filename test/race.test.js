@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { loadPhysics } from '../shared/physics/colliders.js';
 import { Layout } from '../shared/track/Layout.js';
 import { NEVER_SKIP, RULES, TICK_RATE } from '../shared/config/game.js';
-import { PIECES } from '../shared/track/pieces/index.js';
+import { findPiece, PIECES } from '../shared/track/pieces/index.js';
 import { dealHand } from '../server/game/hands.js';
 import { Race } from '../server/game/Race.js';
 import { autopilot } from '../server/game/driver.js';
@@ -131,6 +131,14 @@ test('sempre cabe um trecho, mesmo com 6 jogadores e 10 rodadas', () => {
       const [piece, flip] = options[Math.floor(Math.random() * options.length)];
       layout.add({ piece, flip });
     }
+  }
+});
+
+test('cada jogador recebe um loop entre as opções, sem repetir trecho', () => {
+  for (let i = 0; i < 40; i++) {
+    const { pieces } = dealHand(new Layout());
+    assert.equal(pieces.filter((id) => findPiece(id).loop).length, 1);
+    assert.equal(new Set(pieces).size, 5);
   }
 });
 
