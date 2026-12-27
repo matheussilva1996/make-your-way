@@ -1,8 +1,8 @@
 // Cores e luzes de cada cenário (SCENES em shared/config/game.js). As cores do céu são lineares, antes do ajuste de tom.
-// ground: chão a perder de vista (sem ele, mar). bright: reforço nas cores do céu. props: o que Scenery.js espalha em volta da pista.
+// ground: chão a perder de vista (sem ele, mar). props: o que Scenery.js espalha em volta da pista.
 export const THEMES = {
   mar: {
-    top: '#1768e6', horizon: '#b5e6ff', low: '#0a78ab', bright: 1.35, cloud: '#ffffff', clouds: 1, stars: 0,
+    top: '#0f62ea', horizon: '#a6defa', low: '#0a78ab', cloud: '#ffffff', clouds: 1, stars: 0,
     sun: '#fff1d6', sunPower: 2.6, sky: '#cfeaff', soil: '#5f6f8f', fill: 1.3, fog: [220, 900], env: 0.5,
   },
   noite: {

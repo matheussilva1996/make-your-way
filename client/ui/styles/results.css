@@ -20,7 +20,7 @@
 #replay button { background: var(--panel); }
 .results.final:not(.replaying) { background: none; pointer-events: none; }
 .results.final .panel { pointer-events: auto; overflow-y: auto; }
-#awards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+#awards { display: grid; grid-template-columns: repeat(auto-fit, minmax(125px, 1fr)); gap: 8px; }
 #awards:empty { display: none; }
 #awards li { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 10px; background: #ffffff14; }
 #awards span { font-size: 1.5rem; }
@@ -35,7 +35,7 @@
   .results.final::after { display: none; }
   .results.final .panel { max-height: 52vh; }
 }
-/* prêmios antes da lista e botão sempre à mão, mesmo com o painel rolando */
-.results.final #resultsTitle { order: -2; }
+/* botão e prêmios antes da lista: aparecem sem rolar o painel */
+.results.final #resultsTitle { order: -3; }
 .results.final #awards { order: -1; }
-.results.final #next { position: sticky; bottom: 0; z-index: 1; }
+.results.final #next { order: -2; padding-block: 6px; font-size: 1rem; }

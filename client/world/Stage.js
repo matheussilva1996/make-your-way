@@ -94,7 +94,7 @@ export class Stage {
     const gloom = this.#wet ? 0.55 : 0;
     const { uniforms } = this.#sky.material;
     const dim = GLOOM.clone().multiplyScalar(theme.dark ? 0.3 : 1);
-    for (const key of ['top', 'horizon', 'low', 'cloud']) uniforms[key].value.set(theme[key]).multiplyScalar(theme.bright ?? 1).lerp(dim, gloom);
+    for (const key of ['top', 'horizon', 'low', 'cloud']) uniforms[key].value.set(theme[key]).lerp(dim, gloom);
     uniforms.sun.value.set(theme.sun);
     uniforms.clouds.value = theme.clouds;
     uniforms.stars.value = theme.stars;

@@ -9,6 +9,8 @@ import { createObject } from './objects.js';
 import { chevrons, checker, deck, text } from '../entities/textures.js';
 
 const NEUTRAL = '#e9edf7'; // largada e chegada
+// Cor que a mureta emite; a branca (largada e chegada) quase nada, senão ofusca.
+const neonOf = (color, neon) => new THREE.Color(color).multiplyScalar(color === NEUTRAL ? neon * 0.15 : neon);
 const deckMaterial = () => {
   const map = deck().clone();
   map.repeat.set(1 / 12, 1 / 12);
@@ -61,7 +63,7 @@ export class TrackView {
     this.#look = { wet, neon };
     this.#deck.color.set(wet ? 0x8d95ad : 0xffffff);
     this.#deck.roughness = wet ? 0.46 : 0.85;
-    for (const [color, material] of this.#materials) material.emissive.set(color).multiplyScalar(neon);
+    for (const [color, material] of this.#materials) material.emissive.copy(neonOf(color, neon));
   }
 
   update(tick) {
@@ -78,7 +80,7 @@ export class TrackView {
 
   #paint(color) {
     if (!this.#materials.has(color)) {
-      this.#materials.set(color, new THREE.MeshStandardMaterial({ color, roughness: 0.45, flatShading: true, side: THREE.DoubleSide, emissive: new THREE.Color(color).multiplyScalar(this.#look.neon) }));
+      this.#materials.set(color, new THREE.MeshStandardMaterial({ color, roughness: 0.45, flatShading: true, side: THREE.DoubleSide, emissive: neonOf(color, this.#look.neon) }));
     }
     return this.#materials.get(color);
   }

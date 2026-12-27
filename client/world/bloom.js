@@ -9,7 +9,7 @@ export function createComposer(renderer, scene, camera) {
   const target = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 });
   const composer = new EffectComposer(renderer, target);
   composer.addPass(new RenderPass(scene, camera));
-  composer.addPass(new UnrealBloomPass(new THREE.Vector2(1, 1), 0.32, 0.5, 1));
+  composer.addPass(new UnrealBloomPass(new THREE.Vector2(1, 1), 0.32, 0.5, 1.15));
   composer.addPass(new OutputPass());
   return composer;
 }
