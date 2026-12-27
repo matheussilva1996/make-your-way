@@ -31,7 +31,7 @@ export class App {
   constructor() {
     this.stage = new Stage(this.#canvas);
     this.track = new TrackView(this.stage.scene);
-    this.input = new InputController(this.#canvas, $('#brake'), $('#gas'));
+    this.input = new InputController($('#wheel'), $('#brake'), $('#gas'));
     this.input.mode = this.#profile.mode;
     this.input.sens = this.#profile.sens;
     const send = (message) => this.#connection.send(message);
