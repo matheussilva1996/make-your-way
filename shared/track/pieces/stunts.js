@@ -2,6 +2,12 @@
 // largando parado no checkpoint.
 export const STUNTS = [
   {
+    id: 'queijo', name: 'Queijo suíço', hint: 'Buracos dos dois lados: ziguezagueie',
+    build: (b) => b.straight(14).rail('none').straight(8, { edges: [-6, 1] }).straight(10).straight(8, { edges: [-6, 6] })
+      .straight(6).straight(8, { edges: [-1, 6] }).straight(10).straight(8, { edges: [-6, 6] })
+      .straight(6).straight(8, { edges: [-6, 1] }).straight(10).straight(8, { edges: [-6, 6] }).rail('both').straight(14),
+  },
+  {
     id: 'loop', name: 'Loop', hint: 'Sem velocidade você despenca do alto',
     turbo: [[12, 20]],
     build: (b) => b.straight(26).width(4, 10).loop(15, 8.5, 11).width(6, 8).straight(12),

@@ -1,7 +1,9 @@
 import { TICK_RATE } from '../../../shared/config/game.js';
 import { placementError, snap } from '../../../shared/objects/placement.js';
 import { botMove } from '../bots.js';
-import { dealHand, pick } from '../hands.js';
+import { Layout } from '../../../shared/track/Layout.js';
+import { PIECES } from '../../../shared/track/pieces/index.js';
+import { dealHand, fitsAny, hasRoom, options, pick } from '../hands.js';
 import { RacePhase } from './RacePhase.js';
 
 const thinking = () => Math.round((1 + Math.random() * 2) * TICK_RATE);
@@ -12,13 +14,21 @@ export class BuildPhase {
   name = 'build';
   #turns = new Map(); // id -> { step: 'piece' | 'object' | 'done', hand }
   #ticks;
+  #before = []; // a pista como estava no começo da rodada
 
   constructor(room) {
     this.room = room;
     this.#ticks = room.config.buildSeconds * TICK_RATE;
   }
 
-  enter() { for (const player of this.room.online) this.#deal(player); }
+  enter() {
+    // Pista encurralada (nada mais cabe): tira os últimos trechos até abrir espaço.
+    while (this.room.layout.count && !hasRoom(this.room.layout)) this.#rebuild(this.room.layout.toJSON().slice(0, -1));
+    this.#before = structuredClone(this.room.layout.toJSON());
+    for (const player of this.room.online) this.#deal(player);
+  }
+
+  #rebuild(entries) { this.room.layout = new Layout(entries, { walls: this.room.walls }); }
 
   joined(player) { if (!this.#turns.has(player.id)) this.#deal(player); }
 
@@ -44,22 +54,43 @@ export class BuildPhase {
 
   receive(player, message) {
     const turn = this.#turns.get(player.id);
-    if (message.t === 'piece' && turn.step === 'piece') this.#addPiece(player, turn, message.id, Boolean(message.flip));
+    if (message.t === 'piece' && turn.step === 'piece') this.#addPiece(player, turn, message.id, Boolean(message.flip), Math.sign(message.slope) || 0);
     else if (message.t === 'object' && turn.step === 'object') this.#addObject(player, turn, message);
     else if (message.t === 'skip' && turn.step === 'object') this.#next(turn, 'done');
   }
 
-  #addPiece(player, turn, id, flip) {
+  #addPiece(player, turn, id, flip, slope) {
     const { layout } = this.room;
     if (!turn.hand.pieces.includes(id)) return;
-    if (!layout.fits(id, flip)) { // outro jogador encaixou primeiro e agora não cabe
-      if (!turn.hand.pieces.some((p) => layout.fits(p, false) || layout.fits(p, true))) turn.hand = dealHand(layout);
-      player.send({ t: 'refused', reason: 'Não cabe aí. Tente espelhar ou outro trecho.' });
+    const { problem } = layout.check(id, flip, slope);
+    if (problem === 'bate' && !player.bot) { this.#crash(player); return; }
+    if (problem) {
+      if (!turn.hand.pieces.some((p) => fitsAny(layout, p))) turn.hand = dealHand(layout);
+      player.send({ t: 'refused', reason: 'Aí fica alto ou baixo demais. Gire a peça ou escolha outra.' });
       this.room.changed();
       return;
     }
-    layout.add({ piece: id, flip, owner: player.id });
+    layout.add({ piece: id, flip, slope, owner: player.id });
     this.#next(turn, 'object');
+    this.#makeRoom(player);
+  }
+
+  // Depois de um encaixe: quem ficou sem nenhuma opção ganha outras; se nada mais cabe, a rodada recomeça.
+  #makeRoom(player) {
+    const waiting = [...this.#turns.values()].filter((t) => t.step === 'piece');
+    if (!waiting.length) return;
+    const { layout } = this.room;
+    if (!hasRoom(layout)) { this.#crash(player); return; }
+    for (const turn of waiting) if (!turn.hand.pieces.some((p) => fitsAny(layout, p))) turn.hand = dealHand(layout);
+  }
+
+  // A pista bateu nela mesma: saem os trechos e objetos desta rodada, de todos, e a montagem recomeça.
+  #crash(player) {
+    this.#rebuild(structuredClone(this.#before));
+    this.#ticks = this.room.config.buildSeconds * TICK_RATE;
+    for (const other of this.room.online) this.#deal(other);
+    this.room.broadcast({ t: 'crash', name: player.name });
+    this.room.changed();
   }
 
   #addObject(player, turn, { id, segment, s, x }) {
@@ -82,8 +113,10 @@ export class BuildPhase {
     const { layout } = this.room;
     const turn = this.#turns.get(player.id);
     if (turn.step === 'piece') {
-      const options = turn.hand.pieces.flatMap((piece) => [false, true].map((flip) => ({ piece, flip }))).filter(({ piece, flip }) => layout.fits(piece, flip));
-      layout.add({ ...(pick(options) ?? { piece: 'reta', flip: false }), owner: player.id });
+      const from = (ids) => ids.flatMap((piece) => options(layout, piece).map((turned) => ({ piece, ...turned })));
+      const choices = from(turn.hand.pieces);
+      const choice = pick(choices.length ? choices : from(PIECES.map(({ id }) => id)));
+      if (choice) layout.add({ ...choice, owner: player.id });
     }
     turn.step = 'done';
   }

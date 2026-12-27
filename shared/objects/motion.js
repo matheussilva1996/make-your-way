@@ -1,4 +1,5 @@
-import { add, rotate, vec } from '../math/vec.js';
+import { add, basisQuat, rotate, vec } from '../math/vec.js';
+import { frameAt, onFrame } from '../track/frames.js';
 import { DT } from '../config/physics.js';
 
 // Tudo o que se mexe depende só do número do passo (tick): servidor e navegadores veem o mesmo sem trocar mensagens.
@@ -32,6 +33,7 @@ const MOVES = {
 
 // Posição e giro, no mundo, da parte móvel de um objeto sólido.
 export function movingPose(object, base, tick, phase) {
+  if (object.solid === 'traffic') return trafficPose(base, tick);
   const { offset, turn } = MOVES[object.solid](object, tick, phase, base.half);
   return {
     position: add(base.position, rotate(base.rotation, offset)),
@@ -39,8 +41,15 @@ export function movingPose(object, base, tick, phase) {
   };
 }
 
+// Carro do trânsito: anda de from até to e reaparece no começo.
+export function trafficPose({ frames, from, to, speed, offset, x }, tick) {
+  const frame = frameAt(frames, from + ((tick * DT * speed + offset) % (to - from)));
+  return { position: onFrame(frame, x, 0.75), rotation: basisQuat(frame.right, frame.up, frame.forward) };
+}
+
 // Caixas que formam cada parte móvel: meio tamanho e centro (usadas na colisão e no desenho).
 export const SOLID_PARTS = {
+  traffic: () => [{ half: vec(0.9, 0.55, 1.8), at: vec() }],
   spinner: ({ reach }) => [{ half: vec(reach, 0.28, 0.28), at: vec() }],
   slider: () => [{ half: vec(1.5, 0.9, 0.45), at: vec() }],
   hammer: ({ length }) => [{ half: vec(1.1, 0.85, 0.85), at: vec(0, -length, 0) }],

@@ -1,4 +1,4 @@
-import { findPiece } from '#shared/track/pieces/index.js';
+import { findPiece, variants } from '#shared/track/pieces/index.js';
 import { findObject } from '#shared/objects/catalog.js';
 import { $, el } from './dom.js';
 import { pieceIcon } from './pieceIcon.js';
@@ -13,7 +13,7 @@ export class BuildView {
 
   constructor() {
     const on = (id, name, ...args) => $(id).addEventListener('click', () => this.#actions[name]?.(...args));
-    on('#flip', 'flip'); on('#confirmPiece', 'confirmPiece'); on('#confirmObject', 'confirmObject');
+    on('#flip', 'turn'); on('#confirmPiece', 'confirmPiece'); on('#confirmObject', 'confirmObject');
     on('#skipObject', 'skip'); on('#previousSegment', 'move', -1); on('#nextSegment', 'move', 1);
     setInterval(() => this.#showClock(), 250);
   }
@@ -36,9 +36,9 @@ export class BuildView {
     this.#showClock();
   }
 
-  #card(kind, id, icon, { name, hint }, disabled = false) {
-    const button = el('button', { class: 'card', 'data-id': id, disabled, on: () => this.#actions[kind](id) },
-      icon, el('b', { text: name }), el('small', { text: disabled ? 'Não cabe aqui' : hint }));
+  #card(kind, id, icon, { name, hint }, crashes = false) {
+    const button = el('button', { class: crashes ? 'card crashes' : 'card', 'data-id': id, on: () => this.#actions[kind](id) },
+      icon, el('b', { text: name }), el('small', { text: crashes ? 'Aqui só batendo' : hint }));
     button.style.setProperty('--color', this.color);
     return button;
   }
@@ -47,7 +47,7 @@ export class BuildView {
     $('#pieces').replaceChildren(...ids.map((id) => {
       const icon = el('span', { class: 'piece-icon' });
       icon.innerHTML = pieceIcon(id, false);
-      return this.#card('piece', id, icon, findPiece(id), !layout.fits(id, false) && !layout.fits(id, true));
+      return this.#card('piece', id, icon, findPiece(id), !variants(id).some(({ flip, slope }) => layout.fits(id, flip, slope)));
     }));
   }
 
@@ -58,11 +58,15 @@ export class BuildView {
 
   #mark(list, id) { for (const card of $(list).children) card.setAttribute('aria-pressed', String(card.dataset.id === id)); }
 
-  selectPiece(id, { flip = false, canFlip = false } = {}) {
+  selectPiece(id, { flip = false, slope = 0, canTurn = false, crashes = false, armed = false } = {}) {
     this.#mark('#pieces', id);
-    if (id) $(`#pieces [data-id="${id}"] .piece-icon`).innerHTML = pieceIcon(id, flip);
-    $('#flip').disabled = !canFlip;
+    if (id) $(`#pieces [data-id="${id}"] .piece-icon`).innerHTML = pieceIcon(id, flip, slope);
+    const way = [flip ? 'esquerda' : 'direita', slope > 0 && 'sobe', slope < 0 && 'desce'].filter(Boolean).join(', ');
+    $('#flip').textContent = id && canTurn ? `↻ Girar (${way})` : '↻ Girar';
+    $('#flip').disabled = !canTurn;
     $('#confirmPiece').disabled = !id;
+    $('#confirmPiece').textContent = armed ? 'Toque de novo para bater' : crashes ? 'Vai bater!' : 'Encaixar';
+    $('#confirmPiece').classList.toggle('danger', crashes);
   }
 
   selectObject(id) { this.#mark('#objects', id); }

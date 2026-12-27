@@ -5,18 +5,22 @@ import { findPiece } from './pieces/index.js';
 const cache = new Map();
 
 // Trecho no próprio espaço (começa na origem, olha para -z): amostras com os eixos prontos.
-export function localPiece(id, flip) {
-  const key = `${id}:${flip ? 1 : 0}`;
-  if (!cache.has(key)) cache.set(key, buildPiece(findPiece(id), flip));
+const SLOPE = 12; // quanto uma curva girada sobe ou desce (m)
+
+export function localPiece(id, flip, slope = 0) {
+  const piece = findPiece(id);
+  const tilt = piece.turns ? Math.sign(slope) : 0;
+  const key = `${id}:${flip ? 1 : 0}:${tilt}`;
+  if (!cache.has(key)) cache.set(key, buildPiece(piece, flip, tilt * SLOPE));
   return cache.get(key);
 }
 
 const mirror = (v) => vec(-v.x, v.y, v.z);
 const SWAP = { left: 'right', right: 'left' };
 
-function buildPiece(piece, flip) {
+function buildPiece(piece, flip, dy) {
   const builder = new TrackBuilder();
-  piece.build(builder);
+  piece.build(builder, dy);
   let { samples } = builder;
   let { heading } = builder;
   if (flip) {

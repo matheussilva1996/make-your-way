@@ -5,6 +5,8 @@ import { loadPhysics } from '../shared/physics/colliders.js';
 import { BOTS, TICK_RATE } from '../shared/config/game.js';
 import { Room } from '../server/game/Room.js';
 
+import * as builder from '../server/game/phases/BuildPhase.js';
+
 await loadPhysics();
 const newRoom = (maxPlayers = 4) => new Room({ maxPlayers, buildSeconds: 30, resultSeconds: 1 });
 
@@ -100,3 +102,51 @@ for (const level of Object.keys(BOTS.levels)) {
     assert.ok(room.players.every((p) => p.score === 0));
   });
 }
+
+test('pista que bate: saem os trechos e objetos da rodada, de todos, e a montagem recomeça', () => {
+  const room = newRoom();
+  const [a, b] = ['a', 'b'].map((name) => connect(room, name));
+  a.say({ t: 'start' });
+  room.tick();
+  const place = (who) => {
+    who.last('state').hand.pieces = ['retorno']; // força a mão: dois retornos para o mesmo lado batem
+    who.say({ t: 'piece', id: 'retorno', flip: false, slope: 0 });
+    room.tick();
+  };
+  place(a);
+  assert.equal(room.layout.count, 1);
+  place(b);
+  assert.equal(room.layout.count, 0);
+  for (const who of [a, b]) {
+    assert.equal(who.last('crash').name, 'b');
+    assert.equal(who.last('state').step, 'piece');
+  }
+  assert.equal(room.phase.name, 'build');
+});
+
+test('paredes: só o anfitrião escolhe, e a pista segue a escolha', () => {
+  const room = newRoom();
+  const [a, b] = ['a', 'b'].map((name) => connect(room, name));
+  b.say({ t: 'walls', walls: 'nenhuma' });
+  assert.equal(room.walls, 'trecho');
+  a.say({ t: 'walls', walls: 'nenhuma' });
+  a.say({ t: 'start' });
+  assert.ok(room.layout.segments[0].frames.every((f) => f.rail === 'none'));
+});
+
+test('6 jogadores e 10 rodadas de curvas: a montagem sempre segue', () => {
+  const room = newRoom(6);
+  const a = connect(room, 'a');
+  a.say({ t: 'bots', count: 5 });
+  a.say({ t: 'rounds', rounds: 10 });
+  a.say({ t: 'start' });
+  for (let round = 1; round <= 10; round++) {
+    run(room, 120, () => room.phase.name === 'race');
+    assert.equal(room.phase.name, 'race', `rodada ${round}, ${room.layout.count} trechos`);
+    room.phase.dispose();
+    room.phase = { name: 'none', dispose() {} }; // pula a corrida: aqui só interessa a montagem
+    room.round += 1;
+    const { BuildPhase } = builder;
+    room.setPhase(new BuildPhase(room));
+  }
+});

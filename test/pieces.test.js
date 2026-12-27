@@ -4,21 +4,21 @@ import assert from 'node:assert/strict';
 import { loadPhysics } from '../shared/physics/colliders.js';
 import { Simulation } from '../shared/physics/Simulation.js';
 import { Layout } from '../shared/track/Layout.js';
-import { PIECES } from '../shared/track/pieces/index.js';
+import { PIECES, variants } from '../shared/track/pieces/index.js';
 import { segmentMeshes } from '../shared/track/geometry.js';
 import { dot, length, sub } from '../shared/math/vec.js';
 import { autopilot } from '../server/game/driver.js';
 
 await loadPhysics();
 
-function run(piece, flip, lane = 0) {
-  const layout = new Layout([{ piece: piece.id, flip }]);
+function run(piece, flip, lane = 0, slope = 0, walls = 'trecho') {
+  const layout = new Layout([{ piece: piece.id, flip, slope }], { walls });
   const sim = new Simulation(layout);
   const car = sim.addCar('a');
   car.place(layout.spawn(0, 0), 0);
   const end = sim.segments[1].frames.at(-1);
   let top = 0;
-  for (let i = 0; i < 60 * 25; i++) {
+  for (let i = 0; i < 60 * 45; i++) {
     car.input = autopilot(sim, car, { lane });
     sim.step();
     top = Math.max(top, length(car.velocity));
@@ -31,10 +31,26 @@ function run(piece, flip, lane = 0) {
 
 for (const piece of PIECES) {
   test(`${piece.id}: dá para completar`, () => {
-    for (const flip of [false, true]) for (const lane of [0, 1.5]) {
-      const result = run(piece, flip, lane);
-      if (process.env.VERBOSE) console.log(piece.id, flip, lane, JSON.stringify(result));
-      assert.ok(result.ok, JSON.stringify({ flip, lane, ...result }));
+    for (const { flip, slope } of variants(piece.id)) for (const lane of [0, 1.5]) {
+      const result = run(piece, flip, lane, slope);
+      if (process.env.VERBOSE) console.log(piece.id, flip, slope, lane, JSON.stringify(result));
+      assert.ok(result.ok, JSON.stringify({ flip, slope, lane, ...result }));
+    }
+  });
+
+  test(`${piece.id}: dá para completar sem paredes e com paredes em tudo`, () => {
+    for (const walls of ['nenhuma', 'todas']) for (const flip of [false, true]) {
+      const result = run(piece, flip, 0, 0, walls);
+      assert.ok(result.ok, JSON.stringify({ walls, flip, ...result }));
+    }
+  });
+
+  test(`${piece.id}: não cruza a própria pista`, () => {
+    for (const { flip, slope } of variants(piece.id)) {
+      const { segments: [, { frames }] } = new Layout([{ piece: piece.id, flip, slope }]);
+      const crossing = frames.some((a) => frames.some((b) => b.s - a.s > 40 && !a.guide && !b.guide // o loop passa por si de propósito
+        && Math.abs(a.p.y - b.p.y) < 9 && Math.hypot(a.p.x - b.p.x, a.p.z - b.p.z) < 13));
+      assert.ok(!crossing, JSON.stringify({ flip, slope }));
     }
   });
 

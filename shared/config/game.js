@@ -31,8 +31,18 @@ export const BOTS = {
   initial: 'medio',
   levels: {
     facil: { label: 'Fácil', hint: 'Devagar e não desvia dos objetos', power: 0.004, drive: { skill: 0.7, cruise: 20, sight: 0 } },
-    medio: { label: 'Médio', hint: 'Ritmo médio e desvia dos objetos', power: 0.01, drive: { skill: 0.85, cruise: 29, sight: 22 } },
-    dificil: { label: 'Difícil', hint: 'Pé embaixo, desvia dos objetos e usa os poderes logo', power: 0.04, drive: { skill: 0.95, cruise: 60, sight: 22 } },
+    medio: { label: 'Médio', hint: 'Ritmo médio e desvia dos objetos', power: 0.01, drive: { skill: 0.8, cruise: 26, sight: 22 } },
+    dificil: { label: 'Difícil', hint: 'Pé embaixo, desvia dos objetos e usa os poderes logo', power: 0.04, drive: { skill: 0.85, cruise: 60, sight: 22 } },
+  },
+};
+
+// Muretas da pista, escolhidas pelo anfitrião.
+export const WALLS = {
+  initial: 'trecho',
+  choices: {
+    trecho: { label: 'Como o trecho', hint: 'Cada trecho com as muretas do desenho dele' },
+    todas: { label: 'Em tudo', hint: 'Muretas na pista inteira' },
+    nenhuma: { label: 'Sem paredes', hint: 'Nenhuma mureta: saiu da pista, caiu' },
   },
 };
 

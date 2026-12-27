@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { segmentMeshes } from '#shared/track/geometry.js';
+import { variants } from '#shared/track/pieces/index.js';
 import { frameAt } from '#shared/track/frames.js';
 import { findObject } from '#shared/objects/catalog.js';
 import { objectPose, placementError, snap } from '#shared/objects/placement.js';
@@ -11,8 +12,11 @@ import { OrbitRig } from './OrbitRig.js';
 // Montagem no navegador: mostra o trecho escolhido no fim da pista e o objeto no lugar tocado, antes de confirmar.
 export class BuildSession {
   #ghost = null; // o que está sendo experimentado
-  #choice = { piece: null, flip: false, object: null, segment: 0, s: 0, x: 0 };
+  #choice = { piece: null, flip: false, slope: 0, object: null, segment: 0, s: 0, x: 0 };
   #step = null;
+  #armed = false; // primeiro toque em um encaixe que vai bater
+  #crashes = false;
+  #canTurn = false;
   #tick = 0;
   #ray = new THREE.Raycaster();
   #ghostMaterial = new THREE.MeshStandardMaterial({ transparent: true, opacity: 0.72, emissiveIntensity: 0.35, side: THREE.DoubleSide });
@@ -27,8 +31,8 @@ export class BuildSession {
     stage.scene.add(this.#marker);
     view.bind({
       piece: (id) => this.#pickPiece(id),
-      flip: () => this.#pickPiece(this.#choice.piece, !this.#choice.flip),
-      confirmPiece: () => send({ t: 'piece', id: this.#choice.piece, flip: this.#choice.flip }),
+      turn: () => this.#turn(),
+      confirmPiece: () => this.#confirm(),
       object: (id) => this.#pickObject(id),
       move: (delta) => this.#moveObject(delta),
       confirmObject: () => { const { object, segment, s, x } = this.#choice; send({ t: 'object', id: object, segment, s, x }); },
@@ -44,7 +48,10 @@ export class BuildSession {
     this.state = state;
     this.#step = state.step;
     this.view.render(state, layout, me);
-    if (state.step === 'piece') this.#pickPiece(this.#stillFits() ? this.#choice.piece : this.#firstFit(), this.#choice.flip, entering || grew);
+    if (state.step === 'piece') {
+      const keep = state.hand.pieces.includes(this.#choice.piece);
+      this.#pickPiece(keep ? this.#choice.piece : this.#firstFit(), this.#choice, entering || grew);
+    }
     else if (state.step === 'object') {
       if (entering) this.#startObject(me);
       else this.#showObject();
@@ -61,25 +68,59 @@ export class BuildSession {
     return this.orbit.update(dt);
   }
 
-  #stillFits() { const { piece } = this.#choice; return piece && this.state.hand.pieces.includes(piece) && this.#sides(piece).length > 0; }
-  #sides(piece) { return [false, true].filter((flip) => this.layout.fits(piece, flip)); }
-  #firstFit() { return this.state.hand.pieces.find((id) => this.#sides(id).length) ?? null; }
+  // Jeitos de girar o trecho (os que saem da altura permitida ficam de fora).
+  #turns(piece) {
+    return variants(piece).map((turned) => ({ ...turned, ...this.layout.check(piece, turned.flip, turned.slope) }))
+      .filter(({ problem }) => problem !== 'altura');
+  }
 
-  #pickPiece(id, flip = this.#choice.flip, travel = true) {
-    const sides = id ? this.#sides(id) : [];
-    if (sides.length === 0) { this.#clearGhost(); this.view.selectPiece(null); return; }
-    const side = sides.includes(flip) ? flip : sides[0];
-    Object.assign(this.#choice, { piece: id, flip: side });
-    this.view.selectPiece(id, { flip: side, canFlip: sides.length > 1 });
-    const segment = this.layout.preview(id, side);
+  #firstFit() {
+    const { pieces } = this.state.hand;
+    return pieces.find((id) => this.#turns(id).some(({ problem }) => !problem)) ?? pieces[0] ?? null;
+  }
+
+  #turn() {
+    const turns = this.#turns(this.#choice.piece);
+    const at = turns.findIndex(({ flip, slope }) => flip === this.#choice.flip && slope === this.#choice.slope);
+    this.#show(turns, turns[(at + 1) % turns.length]);
+  }
+
+  // Mantém o giro escolhido se não bater; senão procura o primeiro que encaixa.
+  #pickPiece(id, wanted = this.#choice, travel = true) {
+    const turns = id ? this.#turns(id) : [];
+    if (turns.length === 0) { this.#clearGhost(); this.view.selectPiece(null); return; }
+    const same = turns.find(({ flip, slope }) => flip === wanted.flip && slope === wanted.slope);
+    this.#choice.piece = id;
+    this.#show(turns, (same && !same.problem ? same : turns.find(({ problem }) => !problem)) ?? same ?? turns[0], travel);
+  }
+
+  #show(turns, { flip, slope, segment, problem }, travel = true) {
+    Object.assign(this.#choice, { flip, slope });
+    this.#armed = false;
+    this.#crashes = problem === 'bate';
+    this.#canTurn = turns.length > 1;
+    this.#label();
     this.#clearGhost();
-    this.#ghostMaterial.color.set(this.view.color);
-    this.#ghostMaterial.emissive.set(this.view.color);
+    const color = this.#crashes ? '#ff2b3e' : this.view.color;
+    this.#ghostMaterial.color.set(color);
+    this.#ghostMaterial.emissive.set(color);
     const group = new THREE.Group();
     for (const mesh of Object.values(segmentMeshes(segment))) if (!mesh.empty) group.add(new THREE.Mesh(toGeometry(mesh), this.#ghostMaterial));
     this.#ghost = { group };
     this.stage.scene.add(group);
     if (travel) this.#frameSegment(segment, 1.05);
+  }
+
+  #label() {
+    const { piece, flip, slope } = this.#choice;
+    this.view.selectPiece(piece, { flip, slope, canTurn: this.#canTurn, crashes: this.#crashes, armed: this.#armed });
+  }
+
+  // Encaixe que vai bater pede um segundo toque.
+  #confirm() {
+    const { piece: id, flip, slope } = this.#choice;
+    if (this.#crashes && !this.#armed) { this.#armed = true; this.#label(); return; }
+    this.send({ t: 'piece', id, flip, slope });
   }
 
   #frameSegment({ frames }, zoom) {

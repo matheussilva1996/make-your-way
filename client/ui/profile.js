@@ -1,5 +1,5 @@
 import { CARS } from '#shared/config/cars.js';
-import { MODES } from '../input/InputController.js';
+import { MODES, SENSITIVITY } from '../input/InputController.js';
 
 const KEY = 'make-your-way';
 const touch = matchMedia('(pointer: coarse)').matches;
@@ -12,6 +12,11 @@ export function loadProfile() {
   const profile = { ...defaults, ...saved };
   if (!CARS.some(({ id }) => id === profile.car)) profile.car = defaults.car;
   if (!MODES[profile.mode]) profile.mode = defaults.mode;
+  // sensibilidade de 1 a 5 por tipo de controle; o padrão é o comportamento de sempre
+  profile.sens = Object.fromEntries(Object.entries(SENSITIVITY).map(([mode, initial]) => {
+    const level = profile.sens?.[mode];
+    return [mode, Number.isInteger(level) && level >= 1 && level <= 5 ? level : initial];
+  }));
   return profile;
 }
 

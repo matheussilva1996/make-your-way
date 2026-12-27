@@ -1,11 +1,13 @@
-import { ATTEMPTS, BOTS, NEVER_SKIP, ROUNDS } from '#shared/config/game.js';
+import { ATTEMPTS, BOTS, NEVER_SKIP, ROUNDS, WALLS } from '#shared/config/game.js';
 import { MODES } from '../input/InputController.js';
 import { $, el } from './dom.js';
 import { carGrid } from './carGrid.js';
 
+const SENSITIVITY_NAMES = ['muito suave', 'suave', 'média', 'alta', 'máxima'];
+
 // Sala: quem entrou, quantas rodadas e tentativas, controle e carro.
 export class LobbyView {
-  constructor(profile, { send, onMode, onCar }) {
+  constructor(profile, { send, onMode, onCar, onSensitivity }) {
     this.profile = profile;
     $('#start').addEventListener('click', () => send({ t: 'start' }));
     $('#roundsLess').addEventListener('click', () => send({ t: 'rounds', rounds: this.state.rounds - 1 }));
@@ -18,6 +20,8 @@ export class LobbyView {
     $('#botsMore').addEventListener('click', () => stepBots(1));
     $('#botsFill').addEventListener('click', () => send({ t: 'bots', count: this.state.maxPlayers }));
     $('#botLevels').append(...Object.entries(BOTS.levels).map(([id, { label }]) => el('button', { 'data-level': id, text: label, on: () => send({ t: 'bots', level: id }) })));
+    $('#walls').append(...Object.entries(WALLS.choices).map(([id, { label }]) => el('button', { 'data-walls': id, text: label, on: () => send({ t: 'walls', walls: id }) })));
+    $('#sensitivity').addEventListener('input', (event) => onSensitivity(Number(event.target.value)));
     $('#lobbyCars').append(carGrid(profile.car, onCar));
     $('#modes').append(...Object.entries(MODES).map(([id, { label, icon }]) => el('button', { 'data-mode': id, text: `${icon} ${label}`, on: () => onMode(id) })));
     this.showMode();
@@ -26,6 +30,14 @@ export class LobbyView {
   showMode(problem) {
     for (const button of $('#modes').children) button.setAttribute('aria-pressed', String(button.dataset.mode === this.profile.mode));
     $('#modeHint').textContent = problem ?? MODES[this.profile.mode].hint;
+    this.showSensitivity();
+  }
+
+  // Cada tipo de controle guarda a sua.
+  showSensitivity() {
+    const level = this.profile.sens[this.profile.mode];
+    $('#sensitivity').value = level;
+    $('#sensitivityValue').textContent = `${level} de 5 · ${SENSITIVITY_NAMES[level - 1]}`;
   }
 
   render(state, me) {
@@ -47,6 +59,11 @@ export class LobbyView {
     $('#roundsHint').textContent = `A pista termina com ${total} ${total === 1 ? 'trecho' : 'trechos'}`;
     this.#renderAttempts(attempts, mine);
     this.#renderBots(state, mine);
+    for (const button of $('#walls').children) {
+      button.setAttribute('aria-pressed', String(button.dataset.walls === state.walls));
+      button.disabled = !mine;
+    }
+    $('#wallsHint').textContent = WALLS.choices[state.walls].hint;
     $('#start').hidden = !mine;
     $('#waitHost').hidden = mine;
     $('#waitHost').textContent = `Esperando ${players.find(({ id }) => id === host)?.name ?? 'o anfitrião'} começar`;
