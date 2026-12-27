@@ -14,6 +14,7 @@ export function applyEffect({ object, pose, side, phase }, car, tick) {
   if (object.radius) return bounce(object, pose, car);
   const p = unrotate(pose.rotation, sub(car.position, pose.position));
   if (!inside(object, p)) return null;
+  if (car.shield > 0 && (object.cycle || object.twist)) return null; // escudo: fogo e óleo não pegam
   if (object.cycle) return fireOn(object, tick, phase) ? { event: 'burn' } : null;
   if (object.wind) {
     car.velocity = addScaled(car.velocity, rotate(pose.rotation, vec(-side, 0.05, 0)), object.wind * DT);

@@ -22,13 +22,14 @@ export class BuildPhase {
   }
 
   enter() {
+    this.room.rollWeather();
     // Pista encurralada (nada mais cabe): tira os últimos trechos até abrir espaço.
     while (this.room.layout.count && !hasRoom(this.room.layout)) this.#rebuild(this.room.layout.toJSON().slice(0, -1));
     this.#before = structuredClone(this.room.layout.toJSON());
     for (const player of this.room.online) this.#deal(player);
   }
 
-  #rebuild(entries) { this.room.layout = new Layout(entries, { walls: this.room.walls }); }
+  #rebuild(entries) { this.room.layout = new Layout(entries, { walls: this.room.walls, wet: this.room.wet }); }
 
   joined(player) { if (!this.#turns.has(player.id)) this.#deal(player); }
 

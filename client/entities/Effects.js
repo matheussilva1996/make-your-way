@@ -33,6 +33,11 @@ export class Effects {
     wave.mesh.visible = true;
   }
 
+  dispose() {
+    for (const { group } of this.#fireballs) group.removeFromParent();
+    for (const { mesh } of this.#waves) mesh.removeFromParent();
+  }
+
   update(dt) {
     for (const fireball of this.#fireballs) fireball.update(dt);
     for (const wave of this.#waves) {

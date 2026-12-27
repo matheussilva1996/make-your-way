@@ -1,14 +1,17 @@
 import { ATTEMPTS, NEVER_SKIP, POINTS, RULES, TICK_RATE } from '../../shared/config/game.js';
 import { itemBoxes } from '../../shared/objects/itemBoxes.js';
-import { POWER_IDS } from '../../shared/physics/powers.js';
+import { POWER_IDS, POWERS } from '../../shared/physics/powers.js';
+import { newStats } from './awards.js';
 import { Simulation } from '../../shared/physics/Simulation.js';
 import { basisQuat, clamp, dot, length, sub } from '../../shared/math/vec.js';
 import { nearest, onFrame } from '../../shared/track/frames.js';
+import { CrashRecorder } from './CrashRecorder.js';
 import { pick } from './hands.js';
 
 const ticks = (seconds) => Math.round(seconds * TICK_RATE);
 const GATE = { x: 8.5, y: 7, depth: 12 }; // tamanho do portal do checkpoint
 const GHOST = 1.6; // segundos sem bater em ninguém depois de voltar
+const BLAME = 3; // segundos em que uma queda ainda é culpa de quem mexeu com o carro
 const BOX_BACK = 6; // segundos até a caixa "?" reaparecer
 
 // Uma rodada: junta a física com as regras (checkpoints, quedas, voltas, pontos e fim). Não sabe nada de rede.
@@ -30,12 +33,14 @@ export class Race {
     this.layout = layout;
     this.sim = new Simulation(layout);
     this.sim.goTick = ticks(RULES.countdown);
+    this.sim.watchHits = true;
+    this.recorder = new CrashRecorder(this.sim);
     this.#boxes = itemBoxes(layout).map((position) => ({ position, backAt: 0 }));
     this.#endsAt = this.sim.goTick + this.#patience;
     ids.forEach((id, slot) => {
       const car = this.sim.addCar(id);
       car.place(layout.spawn(0, slot), 0);
-      this.racers.push({ id, slot, car, status: 'racing', segments: 0, points: 0, place: 0, idle: 0, flipped: 0, resetAt: 0, away: false, bot: bots.includes(id) });
+      this.racers.push({ id, slot, car, status: 'racing', segments: 0, points: 0, place: 0, idle: 0, flipped: 0, resetAt: 0, away: false, scored: new Set(), stats: newStats(), bot: bots.includes(id) });
     });
   }
 
@@ -72,9 +77,12 @@ export class Race {
 
   step() {
     this.events = this.#late.splice(0);
+    this.recorder.before();
     this.sim.step();
+    this.recorder.after();
     for (const event of this.sim.events) {
       this.events.push(event);
+      if (event.type === 'power') this.find(event.car).stats.powers += 1;
       if (event.type === 'burn') this.#eliminate(this.find(event.car), 'fogo');
     }
     if (this.sim.frozen) return;
@@ -122,9 +130,13 @@ export class Race {
 
   #reach(racer, k) {
     racer.car.checkpoint = k;
-    racer.segments += 1;
-    racer.points += POINTS.segment;
-    this.events.push({ type: 'checkpoint', car: racer.id, k });
+    const fresh = !racer.scored.has(k); // quem foi levado para trás por uma troca não ganha o trecho de novo
+    if (fresh) {
+      racer.scored.add(k);
+      racer.segments += 1;
+      racer.points += POINTS.segment;
+    }
+    this.events.push({ type: 'checkpoint', car: racer.id, k, points: fresh ? POINTS.segment : 0 });
     if (k === this.finish) { this.#arrive(racer); return; }
     if (k <= this.lead) return;
     this.#advanceLead(k);
@@ -189,8 +201,19 @@ export class Race {
 
   #eliminate(racer, reason) {
     if (racer?.status !== 'racing') return;
+    const { blame } = racer.car;
     this.#remove(racer, 'out');
-    this.events.push({ type: 'out', car: racer.id, reason });
+    const event = { type: 'out', car: racer.id, reason };
+    if (reason !== 'parado') {
+      racer.stats.falls += 1;
+      if (blame && blame.by !== racer.id && this.tick - blame.tick < ticks(BLAME)) {
+        event.by = blame.by;
+        const guilty = this.find(blame.by);
+        if (guilty) guilty.stats.sabotage += 1;
+      }
+      this.recorder.boom(racer.id, reason, Boolean(event.by));
+    }
+    this.events.push(event);
   }
 
   #revive(racer) {
@@ -220,7 +243,8 @@ export class Race {
     for (const box of this.#boxes) {
       if (box.backAt > this.tick || length(sub(box.position, car.position)) > 2.4) continue;
       box.backAt = this.tick + ticks(BOX_BACK);
-      car.item = pick(POWER_IDS);
+      const chasing = this.sim.ahead(car).length > 0;
+      car.item = pick(POWER_IDS.filter((id) => chasing || !POWERS[id].chase));
       this.events.push({ type: 'box', car: car.id });
       return;
     }

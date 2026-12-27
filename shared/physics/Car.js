@@ -11,12 +11,14 @@ export class Car {
   steer = 0; // volante já suavizado (-1 a 1)
   turbo = 0; // passos de turbo que faltam
   ghost = 0; // passos sem bater em ninguém (acabou de voltar)
+  shield = 0; // passos de escudo que faltam
   item = null; // poder guardado
   checkpoint = 0; // último checkpoint por onde passou
   active = true; // fora da pista (caiu, chegou) = false
   braking = false; // chegou: freia sozinho
   input = NO_INPUT;
   grounded = 0; // rodas no chão no último passo
+  blame = null; // { by, tick }: quem mexeu com ele por último (só para as estatísticas, não muda a física)
   #ghosted = false;
 
   constructor(world, id) {
@@ -53,7 +55,7 @@ export class Car {
     this.body.setRotation(rotation, true);
     this.body.setLinvel(ZERO, true);
     this.body.setAngvel(ZERO, true);
-    Object.assign(this, { steer: 0, turbo: 0, ghost, checkpoint, braking: false, input: NO_INPUT });
+    Object.assign(this, { steer: 0, turbo: 0, shield: 0, ghost, checkpoint, braking: false, input: NO_INPUT, blame: null });
     this.setActive(true);
     this.syncGroups();
     this.read();
@@ -73,10 +75,10 @@ export class Car {
   }
 
   save() {
-    const { body, steer, turbo, ghost, item, checkpoint, active, braking, input } = this;
+    const { body, steer, turbo, ghost, shield, item, checkpoint, active, braking, input } = this;
     return {
       position: body.translation(), rotation: body.rotation(), velocity: body.linvel(), spin: body.angvel(),
-      steer, turbo, ghost, item, checkpoint, active, braking, input,
+      steer, turbo, ghost, shield, item, checkpoint, active, braking, input,
     };
   }
 

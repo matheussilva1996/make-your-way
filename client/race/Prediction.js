@@ -56,9 +56,10 @@ export class Prediction {
     return this.#seq;
   }
 
-  reconcile({ k, c }) {
+  reconcile({ k, c, h }) {
     const { sim } = this;
     sim.rewind(k);
+    sim.hazards.load(sim.segments, h);
     c.map(unpackCar).forEach(({ index, ack, status, state }) => {
       const id = this.grid[index];
       sim.cars.get(id).load(state);

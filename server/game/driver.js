@@ -30,7 +30,7 @@ export function autopilot(sim, car, { lane = 0, skill = 1, cruise = 60, sight = 
     const bend = Math.acos(clamp(dot(flat(a.forward), flat(b.forward)), -1, 1)) / 9;
     if (bend < 0.008) continue;
     const bank = 1 - Math.min(a.up.y, 1);
-    const corner = Math.sqrt((25 + bank * 60) / bend) * skill;
+    const corner = Math.sqrt(((25 + bank * 60) * sim.grip) / bend) * skill; // na chuva, mais devagar
     limit = Math.min(limit, Math.sqrt(corner * corner + 2 * 20 * Math.max(0, d - 6)));
   }
   if (seen?.wait) limit = 0;

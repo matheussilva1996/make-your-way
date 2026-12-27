@@ -14,9 +14,11 @@ objeto para atrapalhar, e depois todos correm na pista que montaram juntos. Uma 
 3. **Montagem:** cada um encaixa um trecho no fim da pista e põe um objeto em qualquer lugar dela. O botão **Girar**
    vira as curvas para um lado ou outro, planas, subindo ou descendo. Se a pista bater nela mesma (o jogo avisa antes e
    pede um segundo toque), os trechos e objetos daquela rodada saem, de todos, e a montagem recomeça.
-   O anfitrião escolhe as **paredes**: como cada trecho, em tudo ou nenhuma.
+   O anfitrião escolhe as **paredes** (como cada trecho, em tudo ou nenhuma), o **cenário** (mar, noite, neve, deserto
+   ou cidade) e o **tempo**: seco, chuva ou sorteado a cada rodada. Na chuva a aderência cai para 72%.
 4. **Corrida:** sempre desde a largada. Com 4 jogadores são 4 trechos na primeira rodada, 8 na segunda, 12 na terceira.
-5. **Ranking** em barras, e a próxima rodada.
+5. **Ranking** em barras, e a próxima rodada. No fim da partida: replay da melhor batida, pódio 3D e prêmios (mais
+   explosões, maior sabotador, mais poderes).
 
 | Regra | Valor |
 |---|---|
@@ -36,10 +38,21 @@ Esses números ficam em `shared/config/game.js`.
 **Sair:** o botão fica no alto da tela e pede um segundo toque. No menu da sala dá para entrar de novo na hora. No
 meio de uma partida, quem saiu espera na tela inicial até ela terminar ou até todas as pessoas saírem (bots não contam).
 
-**Controles** (escolhidos na sala, cada um com sua sensibilidade de 1 a 5): setas/WASD, volante na tela ou inclinar o celular. Espaço usa o poder das caixas "?"
-(turbo, onda de choque ou pulo), C troca a câmera (perseguição ou aérea) e R (ou ↺) desvira o carro.
+**Controles** (escolhidos na sala, cada um com sua sensibilidade de 1 a 5): setas/WASD, volante na tela ou inclinar o celular. Espaço usa o poder das caixas "?", C troca a câmera (perseguição ou aérea) e R (ou ↺) desvira o carro.
 O volante fica à esquerda (gire com o polegar; soltou, ele centraliza) e os dois pedais à direita.
 No celular, frear solta o acelerador; um toque no acelerador trava, outro solta, e segurando ele acelera só com o dedo em cima.
+
+| Poder | O que faz |
+|---|---|
+| 🚀 Turbo, 💥 Onda de choque, 🐸 Pulo | acelera, empurra quem está perto, salta |
+| 🛡️ Escudo | 6 s sem ser atingido por míssil, onda, óleo, fogo nem troca (cair ainda conta) |
+| 🛢️ Óleo | deixa uma mancha atrás do carro por 12 s |
+| 🎯 Míssil | persegue quem está logo à frente |
+| 🔀 Troca com o líder | inverte lugar, embalo e checkpoint; quem ganha o lugar não ganha os pontos dos trechos |
+
+**Gráficos** (tela inicial e sala, guardado no aparelho): baixa, média e alta, em `client/world/quality.js`. Se o aparelho
+não der conta, a nitidez cai sozinha até o jogo andar liso. No Android o celular vibra (dá para desligar na sala); o
+Safari do iPhone não oferece vibração para sites. Na sala a tela fica sempre acesa (precisa de HTTPS).
 
 ## Rodar
 
@@ -76,9 +89,9 @@ shared/   regras que valem dos dois lados (servidor e navegador)
   config/     regras da partida, física, carros
   track/      TrackBuilder (desenha trechos), pieces/ (catálogo), Layout (encaixe), geometry (malha)
   objects/    catálogo, onde podem ficar, efeitos e movimento
-  physics/    Simulation, vehicle (suspensão, pneus, loop), powers
+  physics/    Simulation, vehicle (suspensão, pneus, loop), powers, Hazards (mísseis e óleo)
 server/   net/ (arquivos e WebSocket), game/ (Room, Race) e game/phases/ (menu, montagem, corrida, ranking)
-client/   race/ (previsão e câmera), build/ (montagem), world/, entities/, ui/, input/, audio/
+client/   race/ (previsão e câmera), build/ (montagem), finale/ (replay e pódio), device/ (vibração e tela acesa), world/, entities/, ui/, input/, audio/
 tools/    dev, robôs e piloto automático usado nos testes
 ```
 
@@ -86,6 +99,12 @@ tools/    dev, robôs e piloto automático usado nos testes
 mesma física para o carro responder na hora: a cada retrato ele volta para o estado do servidor e refaz os comandos que
 o servidor ainda não viu (`client/race/Prediction.js`). Por isso tudo o que mexe no carro precisa estar em `shared/`, e
 tudo o que muda o futuro dele precisa entrar em `Car.save()` e em `shared/protocol.js`.
+
+**Cenário novo:** o nome em `SCENES` (`shared/config/game.js`) e as cores em `client/world/themes.js`; o que se espalha em
+volta da pista fica em `client/world/Scenery.js`.
+
+**Poder novo:** uma entrada em `shared/physics/powers.js` e o nome no fim da lista `ITEMS` de `shared/protocol.js`. O que ele
+deixa na pista (míssil, óleo) fica em `shared/physics/Hazards.js`, que vai inteiro em cada retrato.
 
 **Trecho novo:** uma entrada em `shared/track/pieces/`. Comece e termine com `straight` plano; a miniatura, a malha, a
 colisão e o teste (`npm test` passa um piloto automático por ele, largando parado) saem de graça.

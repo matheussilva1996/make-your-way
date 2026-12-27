@@ -9,9 +9,24 @@ export class ResultsView {
   #timer;
   #key;
 
-  constructor(send) { $('#next').addEventListener('click', () => send({ t: 'next' })); }
+  constructor(send, onSkip) {
+    $('#next').addEventListener('click', () => send({ t: 'next' }));
+    $('#skipReplay').addEventListener('click', onSkip);
+  }
+
+  // Enquanto o replay da melhor batida passa, só ele aparece. name: quem bateu.
+  replay(name) {
+    this.#replaying = name !== null;
+    $('[data-screen="results"]').classList.toggle('replaying', this.#replaying);
+    $('#replay').hidden = !this.#replaying;
+    if (name) $('#replayTitle').textContent = `🎬 Melhor batida: ${name}`;
+  }
+  #replaying = false;
 
   render(state, me) {
+    if (this.#replaying) return;
+    $('[data-screen="results"]').classList.toggle('final', state.final);
+    this.#awards(state);
     const { rows, players, final, round, rounds, host, seconds } = state;
     $('#next').hidden = host !== me;
     $('#next').textContent = final ? 'Voltar ao menu' : 'Próxima rodada';
@@ -43,6 +58,12 @@ export class ResultsView {
         this.#countUp(lines[i].querySelector('.total'), entry.before, entry.total);
       });
     }, 700);
+  }
+
+  #awards({ awards, players }) {
+    const name = (id) => players.find((player) => player.id === id)?.name;
+    $('#awards').replaceChildren(...awards.map(({ icon, title, text, ids }) => el('li', {},
+      el('span', { text: icon }), el('div', {}, el('small', { text: title }), el('b', { text: ids.map(name).filter(Boolean).join(', ') }), el('small', { text })))));
   }
 
   #line({ id, gained, segments, place, before, player }, me) {

@@ -1,7 +1,8 @@
 import { randomUUID } from 'node:crypto';
 import { Layout } from '../../shared/track/Layout.js';
-import { ATTEMPTS, BOTS, PLAYER_COLORS, ROUNDS, WALLS } from '../../shared/config/game.js';
+import { ATTEMPTS, BOTS, PLAYER_COLORS, ROUNDS, SCENES, WALLS, WEATHER } from '../../shared/config/game.js';
 import { findCar } from '../../shared/config/cars.js';
+import { newStats } from './awards.js';
 import { createBot } from './bots.js';
 import { LobbyPhase } from './phases/LobbyPhase.js';
 
@@ -17,6 +18,9 @@ export class Room {
   botCount = 0; // quantos bots o anfitrião pediu
   botLevel = BOTS.initial;
   walls = WALLS.initial;
+  scene = SCENES.initial;
+  weather = WEATHER.initial;
+  bestCrash = null; // gravação da melhor batida da partida (CrashRecorder.js)
   phase;
   #dirty = false;
   #nextId = 1;
@@ -93,7 +97,7 @@ export class Room {
   #addPlayer(extra) {
     const used = new Set(this.players.map((p) => p.color));
     const player = {
-      id: this.#nextId++, score: 0, online: true,
+      id: this.#nextId++, score: 0, stats: newStats(), online: true,
       color: PLAYER_COLORS.find((c) => !used.has(c)) ?? PLAYER_COLORS[this.#nextId % PLAYER_COLORS.length],
       ...extra,
     };
@@ -141,11 +145,18 @@ export class Room {
       this.botCount = 0;
       this.botLevel = BOTS.initial;
       this.walls = WALLS.initial;
+      this.scene = SCENES.initial;
+      this.weather = WEATHER.initial;
     }
     for (const player of this.players) player.score = 0;
     this.setPhase(new LobbyPhase(this));
     this.#syncBots();
   }
+
+  get wet() { return this.layout.wet; }
+
+  // Começo de cada rodada: chove ou não?
+  rollWeather() { this.layout.wet = this.weather === 'surpresa' ? Math.random() < WEATHER.wetChance : this.weather === 'chuva'; }
 
   // O estado mudou: todo mundo recebe a sala inteira no próximo passo.
   changed() { this.#dirty = true; }
@@ -161,7 +172,8 @@ export class Room {
     this.#dirty = false;
     const common = {
       t: 'state', phase: this.phase.name, round: this.round, rounds: this.rounds,
-      attempts: this.attempts, botLevel: this.botLevel, walls: this.walls, maxPlayers: this.config.maxPlayers, host: this.host?.id,
+      attempts: this.attempts, botLevel: this.botLevel, walls: this.walls, scene: this.scene, weather: this.weather,
+      wet: this.phase.name === 'lobby' ? this.weather === 'chuva' : this.wet, maxPlayers: this.config.maxPlayers, host: this.host?.id,
       players: this.players.map(({ id, name, car, color, score, online, bot = false }) => ({ id, name, car, color, score, online, bot })),
       layout: this.layout.toJSON(),
     };

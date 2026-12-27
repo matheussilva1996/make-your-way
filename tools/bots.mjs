@@ -58,7 +58,7 @@ export class Bot {
   #build() {
     const { step, hand, layout: entries, phase } = this.state;
     if (phase !== 'build' || step === 'done') return;
-    const layout = new Layout(entries, { walls: this.state.walls });
+    const layout = new Layout(entries, { walls: this.state.walls, wet: this.state.wet });
     if (step === 'piece') {
       const options = hand.pieces.flatMap((id) => variants(id).map((turned) => ({ id, ...turned }))).filter(({ id, flip, slope }) => layout.fits(id, flip, slope));
       if (options.length) this.send({ t: 'piece', ...any(options) });
@@ -76,7 +76,7 @@ export class Bot {
   }
 
   #startRace() {
-    this.#sim = new Simulation(new Layout(this.state.layout, { walls: this.state.walls }));
+    this.#sim = new Simulation(new Layout(this.state.layout, { walls: this.state.walls, wet: this.state.wet }));
     this.#sim.addCar(this.welcome.id);
     this.#seq = 0;
     this.#timer = setInterval(() => this.#drive(), (1000 / TICK_RATE) * 2);

@@ -22,6 +22,9 @@
       <input id="name" maxlength="14" autocomplete="nickname" placeholder="Piloto">
       <h2>Seu carro</h2>
       <div id="joinCars"></div>
+      <h2>Gráficos</h2>
+      <div class="choices quality" role="group" aria-label="Qualidade dos gráficos"></div>
+      <p class="hint qualityHint"></p>
       <button id="joinButton" class="primary" disabled>Carregando a física</button>
       <p id="waitRoom" class="hint" role="status" hidden>Você saiu. A sala reinicia quando os outros saírem ou a partida terminar.</p>
       <p id="joinMessage" class="error" role="alert"></p>
@@ -40,6 +43,16 @@
         <button id="botsFill">Completar sala</button>
         <div id="botLevels" class="choices" role="group" aria-label="Nível dos bots"></div>
         <p id="botsHint" class="hint"></p>
+      </div>
+      <div class="rounds">
+        <h2>Cenário</h2>
+        <div id="scenes" class="choices" role="group" aria-label="Cenário"></div>
+        <p id="scenesHint" class="hint"></p>
+      </div>
+      <div class="rounds">
+        <h2>Tempo</h2>
+        <div id="weather" class="choices" role="group" aria-label="Tempo"></div>
+        <p id="weatherHint" class="hint"></p>
       </div>
       <div class="rounds">
         <h2>Paredes</h2>
@@ -65,6 +78,10 @@
       <p id="modeHint" class="hint"></p>
       <label class="sensitivity" for="sensitivity">Sensibilidade da direção <output id="sensitivityValue"></output></label>
       <input id="sensitivity" type="range" min="1" max="5" step="1">
+      <button id="haptics" hidden></button>
+      <h2>Gráficos</h2>
+      <div class="choices quality" role="group" aria-label="Qualidade dos gráficos"></div>
+      <p class="hint qualityHint"></p>
       <details><summary>Trocar de carro</summary><div id="lobbyCars"></div></details>
     </section>
   </main>
@@ -116,9 +133,11 @@
   </div>
 
   <main data-screen="results" class="menu results" hidden>
+    <div id="replay" hidden><b id="replayTitle"></b><button id="skipReplay">Pular ▶▶</button></div>
     <section class="panel">
       <h2 id="resultsTitle"></h2>
       <ol id="bars"></ol>
+      <ul id="awards"></ul>
       <button id="next" class="primary"></button>
       <p id="resultsHint" class="hint"></p>
     </section>

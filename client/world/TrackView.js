@@ -9,6 +9,8 @@ import { createObject } from './objects.js';
 import { chevrons, checker, deck, text } from '../entities/textures.js';
 
 const NEUTRAL = '#e9edf7'; // largada e chegada
+// Cor que a mureta emite; a branca (largada e chegada) quase nada, senão ofusca.
+const neonOf = (color, neon) => new THREE.Color(color).multiplyScalar(color === NEUTRAL ? neon * 0.15 : neon);
 const deckMaterial = () => {
   const map = deck().clone();
   map.repeat.set(1 / 12, 1 / 12);
@@ -36,6 +38,7 @@ export class TrackView {
   #deck = deckMaterial();
   #turbo = turboMaterial();
   #materials = new Map();
+  #look = { wet: false, neon: 0 };
 
   constructor(scene) { scene.add(this.group); }
 
@@ -54,6 +57,15 @@ export class TrackView {
     this.decks = this.#segments.map(({ deck: mesh }) => mesh);
   }
 
+  // Pista molhada (escura e brilhante) e muretas de neon nos cenários escuros.
+  setLook({ wet, neon = 0 }) {
+    if (wet === this.#look.wet && neon === this.#look.neon) return;
+    this.#look = { wet, neon };
+    this.#deck.color.set(wet ? 0x8d95ad : 0xffffff);
+    this.#deck.roughness = wet ? 0.46 : 0.85;
+    for (const [color, material] of this.#materials) material.emissive.copy(neonOf(color, neon));
+  }
+
   update(tick) {
     this.#turbo.map.offset.y = -((performance.now() / 700) % 1);
     for (const { objects } of this.#segments) for (const object of objects) object.update(tick);
@@ -68,7 +80,7 @@ export class TrackView {
 
   #paint(color) {
     if (!this.#materials.has(color)) {
-      this.#materials.set(color, new THREE.MeshStandardMaterial({ color, roughness: 0.45, flatShading: true, side: THREE.DoubleSide }));
+      this.#materials.set(color, new THREE.MeshStandardMaterial({ color, roughness: 0.45, flatShading: true, side: THREE.DoubleSide, emissive: neonOf(color, this.#look.neon) }));
     }
     return this.#materials.get(color);
   }

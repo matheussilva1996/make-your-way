@@ -1,8 +1,10 @@
-import { ATTEMPTS, BOTS, NEVER_SKIP, ROUNDS, WALLS } from '#shared/config/game.js';
+import { ATTEMPTS, BOTS, NEVER_SKIP, ROUNDS, SCENES, WALLS, WEATHER } from '#shared/config/game.js';
 import { MODES } from '../input/InputController.js';
 import { $, el } from './dom.js';
 import { carGrid } from './carGrid.js';
 
+// Escolhas do anfitrião em botões: elemento, mensagem para o servidor e opções.
+const HOST_CHOICES = [['scenes', 'scene', SCENES], ['weather', 'weather', WEATHER], ['walls', 'walls', WALLS]];
 const SENSITIVITY_NAMES = ['muito suave', 'suave', 'média', 'alta', 'máxima'];
 
 // Sala: quem entrou, quantas rodadas e tentativas, controle e carro.
@@ -20,7 +22,9 @@ export class LobbyView {
     $('#botsMore').addEventListener('click', () => stepBots(1));
     $('#botsFill').addEventListener('click', () => send({ t: 'bots', count: this.state.maxPlayers }));
     $('#botLevels').append(...Object.entries(BOTS.levels).map(([id, { label }]) => el('button', { 'data-level': id, text: label, on: () => send({ t: 'bots', level: id }) })));
-    $('#walls').append(...Object.entries(WALLS.choices).map(([id, { label }]) => el('button', { 'data-walls': id, text: label, on: () => send({ t: 'walls', walls: id }) })));
+    for (const [box, key, { choices }] of HOST_CHOICES) {
+      $(`#${box}`).append(...Object.entries(choices).map(([id, { label }]) => el('button', { 'data-id': id, text: label, on: () => send({ t: key, [key]: id }) })));
+    }
     $('#sensitivity').addEventListener('input', (event) => onSensitivity(Number(event.target.value)));
     $('#lobbyCars').append(carGrid(profile.car, onCar));
     $('#modes').append(...Object.entries(MODES).map(([id, { label, icon }]) => el('button', { 'data-mode': id, text: `${icon} ${label}`, on: () => onMode(id) })));
@@ -59,11 +63,13 @@ export class LobbyView {
     $('#roundsHint').textContent = `A pista termina com ${total} ${total === 1 ? 'trecho' : 'trechos'}`;
     this.#renderAttempts(attempts, mine);
     this.#renderBots(state, mine);
-    for (const button of $('#walls').children) {
-      button.setAttribute('aria-pressed', String(button.dataset.walls === state.walls));
-      button.disabled = !mine;
+    for (const [box, key, { choices }] of HOST_CHOICES) {
+      for (const button of $(`#${box}`).children) {
+        button.setAttribute('aria-pressed', String(button.dataset.id === state[key]));
+        button.disabled = !mine;
+      }
+      $(`#${box}Hint`).textContent = choices[state[key]].hint;
     }
-    $('#wallsHint').textContent = WALLS.choices[state.walls].hint;
     $('#start').hidden = !mine;
     $('#waitHost').hidden = mine;
     $('#waitHost').textContent = `Esperando ${players.find(({ id }) => id === host)?.name ?? 'o anfitrião'} começar`;
