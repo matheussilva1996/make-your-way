@@ -20,13 +20,14 @@ export class Hud {
 
   stop() { set($('#count'), ''); }
 
-  update({ speed, segment, item, status, watching, countdown, behind, order }) {
+  update({ speed, segment, item, status, watching, countdown, timeLeft, order }) {
     set($('#speed'), String(Math.round(speed)));
     set($('#segment'), `Trecho ${segment} de ${this.#info.total}`);
     const power = POWERS[item];
     $('#power').hidden = !power;
     if (power) { set($('#powerIcon'), power.icon); set($('#powerName'), power.name); }
-    $('#behind').hidden = !behind;
+    $('#behind').hidden = !timeLeft;
+    if (timeLeft) set($('#behind'), `Passe o checkpoint em ${timeLeft} s`);
     set($('#watch'), watching ? `${status === 'spectator' ? 'Você entra na próxima rodada. ' : 'Você volta no próximo checkpoint. '}Assistindo ${watching}` : '');
     this.#countdown(countdown);
     this.#standings(order);

@@ -23,8 +23,9 @@ objeto para atrapalhar, e depois todos correm na pista que montaram juntos. Uma 
 | Todos caíram | todos voltam no último checkpoint |
 | Todos caíram no mesmo trecho até acabar as tentativas | o trecho é pulado, sem pontos (em "sem limite", só segue quando alguém passar) |
 | Todos ausentes por 2 min | a rodada acaba |
-| Mais de 2 checkpoints atrás do líder | eliminado, volta no checkpoint do líder |
-| 9 s parado, ou capotado | eliminado (quem continua ausente sai em 2 s, para não segurar os outros) |
+| O primeiro passou um checkpoint | os outros têm 15 s; quem não passar é levado até lá, sem os pontos do trecho |
+| 9 s parado | eliminado (quem continua ausente sai em 2 s, para não segurar os outros) |
+| Capotado | o carro é desvirado sozinho em 2,5 s (ou na hora, com ↺ / R) |
 | Depois que o primeiro chega | os outros têm 20 s |
 
 Esses números ficam em `shared/config/game.js`.
@@ -33,7 +34,8 @@ Esses números ficam em `shared/config/game.js`.
 meio de uma partida, quem saiu espera na tela inicial até ela terminar ou até todas as pessoas saírem (bots não contam).
 
 **Controles** (escolhidos na sala): setas/WASD, toque na tela ou inclinar o celular. Espaço usa o poder das caixas "?"
-(turbo, onda de choque ou pulo), C troca a câmera (perseguição ou aérea) e R desiste do trecho.
+(turbo, onda de choque ou pulo), C troca a câmera (perseguição ou aérea) e R (ou ↺) desvira o carro.
+No celular, frear solta o acelerador; um toque no acelerador trava, outro solta, e segurando ele acelera só com o dedo em cima.
 
 ## Rodar
 

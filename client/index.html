@@ -82,16 +82,16 @@
   <div data-screen="hud" id="hud" hidden>
     <div class="top"><b id="segment"></b><small id="hudRound"></small></div>
     <ol id="standings"></ol>
-    <div class="tools"><button id="camera" aria-label="Trocar câmera (C)">🎥</button><button id="giveUp" aria-label="Voltar ao checkpoint (R)">↺</button></div>
+    <div class="tools"><button id="camera" aria-label="Trocar câmera (C)">🎥</button><button id="resetCar" aria-label="Desvirar o carro (R)" title="Desvirar o carro (R)">↺</button></div>
     <div id="count"></div>
     <div id="pops"></div>
     <div id="feed" aria-live="polite"></div>
-    <p id="behind" hidden>Acelere! Você está ficando para trás</p>
+    <p id="behind" hidden></p>
     <p id="watch"></p>
     <div class="speed"><b id="speed"></b> km/h</div>
     <button id="power" hidden><span id="powerIcon"></span><small id="powerName"></small></button>
-    <button id="brake" class="pedal">Freio</button>
-    <button id="gas" class="pedal">Acelera</button>
+    <button id="brake" class="pedal" aria-label="Freio"><span></span></button>
+    <button id="gas" class="pedal" aria-label="Acelerador: toque para travar, segure para acelerar"><span></span></button>
   </div>
 
   <main data-screen="results" class="menu results" hidden>

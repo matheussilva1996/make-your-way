@@ -4,9 +4,9 @@ import { TiltInput } from './TiltInput.js';
 import { TouchInput } from './TouchInput.js';
 
 export const MODES = {
-  keys: { label: 'Setas do teclado', icon: '⌨️', hint: 'Setas ou WASD. Espaço usa o poder, C troca a câmera, R volta ao checkpoint.' },
-  touch: { label: 'Toque na tela', icon: '👆', hint: 'Toque no lado esquerdo ou direito da tela para virar. O acelerador já começa travado.' },
-  tilt: { label: 'Inclinar celular', icon: '📱', hint: 'Incline o celular como um volante. O acelerador já começa travado.' },
+  keys: { label: 'Setas do teclado', icon: '⌨️', hint: 'Setas ou WASD. Espaço usa o poder, C troca a câmera, R desvira o carro.' },
+  touch: { label: 'Toque na tela', icon: '👆', hint: 'Toque no lado esquerdo ou direito da tela para virar. No acelerador, um toque trava e outro solta (ou segure).' },
+  tilt: { label: 'Inclinar celular', icon: '📱', hint: 'Incline o celular como um volante. No acelerador, um toque trava e outro solta (ou segure).' },
 };
 
 // Junta teclado, toque e inclinação conforme o modo escolhido.

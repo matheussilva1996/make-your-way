@@ -16,7 +16,7 @@ export class RaceSession {
   #clock = 0; // segundos ainda não simulados
   #outbox = [];
   #boxes = '';
-  #lead = 0;
+  #deadlines = [];
   #watching;
 
   constructor({ stage, track, input, audio, hud, send }, state, layout, me) {
@@ -35,7 +35,7 @@ export class RaceSession {
   onSnapshot(snapshot) {
     this.prediction.reconcile(snapshot);
     this.#boxes = snapshot.b;
-    this.#lead = snapshot.l;
+    this.#deadlines = snapshot.d;
     for (const event of snapshot.e ?? []) this.#onEvent(event);
   }
 
@@ -60,6 +60,8 @@ export class RaceSession {
       audio.power(event.power, mine ? 1 : 0.4);
     }
     if (event.type === 'back' && mine) { this.camera.cut(); audio.beep(660, 0.15); }
+    if (event.type === 'reset' && mine) { this.camera.cut(); audio.beep(660, 0.15); hud.feed('Carro desvirado', true); }
+    if (event.type === 'pulled' && mine) { this.camera.cut(); audio.beep(440, 0.3); hud.feed('Tempo esgotado: você foi levado ao checkpoint', true); }
     if (event.type === 'skip') hud.feed('Trecho pulado: ninguém conseguiu passar', true);
     if (event.type === 'bounce') { audio.bounce(mine ? 1 : 0.3); if (mine) this.camera.shake(0.7); }
     if (event.type === 'jump') audio.bounce(mine ? 0.7 : 0.2);
@@ -132,10 +134,16 @@ export class RaceSession {
       speed: speed * 3.6, segment: Math.min(this.layout.count, car.checkpoint + 1), item: mine?.item ?? null,
       status: statuses.get(this.me) ?? 'spectator', watching: id === this.me ? null : this.players.get(id)?.name,
       countdown: (sim.goTick - sim.tick) / TICK_RATE,
-      behind: mine?.active && !mine.braking && this.#lead - mine.checkpoint >= 2,
+      timeLeft: mine?.active && !mine.braking ? this.#timeLeft(mine.checkpoint) : 0,
       order: this.#standings(),
     });
     return pose.position;
+  }
+
+  // Segundos para passar o próximo checkpoint que o líder já passou (0 = sem prazo).
+  #timeLeft(checkpoint) {
+    const next = this.#deadlines.find(([k]) => k > checkpoint);
+    return next ? Math.max(0, Math.ceil((next[1] - this.prediction.sim.tick) / TICK_RATE)) : 0;
   }
 
   #standings() {
@@ -145,7 +153,7 @@ export class RaceSession {
   }
 
   nextCamera() { this.hud.feed(`Câmera: ${this.camera.next()}`); }
-  giveUp() { this.send({ t: 'giveUp' }); }
+  resetCar() { this.send({ t: 'reset' }); }
 
   dispose() {
     for (const view of this.#views.values()) view.dispose();

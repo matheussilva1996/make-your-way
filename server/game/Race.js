@@ -2,7 +2,8 @@ import { ATTEMPTS, NEVER_SKIP, POINTS, RULES, TICK_RATE } from '../../shared/con
 import { itemBoxes } from '../../shared/objects/itemBoxes.js';
 import { POWER_IDS } from '../../shared/physics/powers.js';
 import { Simulation } from '../../shared/physics/Simulation.js';
-import { dot, length, sub } from '../../shared/math/vec.js';
+import { basisQuat, clamp, dot, length, sub } from '../../shared/math/vec.js';
+import { nearest, onFrame } from '../../shared/track/frames.js';
 import { pick } from './hands.js';
 
 const ticks = (seconds) => Math.round(seconds * TICK_RATE);
@@ -22,6 +23,7 @@ export class Race {
   #quiet = 0; // passos seguidos com todos ausentes
   #boxes;
   #late = []; // avisos de pedidos que chegaram entre dois passos
+  #deadlines = new Map(); // checkpoint -> passo em que acaba o tempo de quem ainda não passou
 
   constructor(layout, ids, attempts = ATTEMPTS.initial, bots = []) {
     this.attempts = attempts;
@@ -33,7 +35,7 @@ export class Race {
     ids.forEach((id, slot) => {
       const car = this.sim.addCar(id);
       car.place(layout.spawn(0, slot), 0);
-      this.racers.push({ id, slot, car, status: 'racing', segments: 0, points: 0, place: 0, idle: 0, flipped: 0, away: false, bot: bots.includes(id) });
+      this.racers.push({ id, slot, car, status: 'racing', segments: 0, points: 0, place: 0, idle: 0, flipped: 0, resetAt: 0, away: false, bot: bots.includes(id) });
     });
   }
 
@@ -42,6 +44,9 @@ export class Race {
   get #patience() { return this.attempts === NEVER_SKIP ? Infinity : ticks(30 + RULES.secondsPerAttempt * this.attempts); }
   get tick() { return this.sim.tick; }
   get boxes() { return this.#boxes.map((box) => (box.backAt > this.tick ? 0 : 1)); }
+
+  // Prazos ainda correndo: [checkpoint, passo em que acaba].
+  get deadlines() { return [...this.#deadlines].filter(([, at]) => at > this.tick); }
 
   find(id) { return this.racers.find((racer) => racer.id === id); }
 
@@ -56,10 +61,13 @@ export class Race {
     if (racer?.status === 'gone') racer.status = 'out';
   }
 
-  giveUp(id) {
-    if (this.sim.frozen || this.find(id)?.status !== 'racing') return;
-    this.#remove(this.find(id), 'out');
-    this.#late.push({ type: 'out', car: id, reason: 'desistiu' });
+  // Pedido do jogador (botão ou R): põe o carro de pé.
+  reset(id) {
+    const racer = this.find(id);
+    if (this.sim.frozen || racer?.status !== 'racing' || this.tick < racer.resetAt) return;
+    if (length(racer.car.velocity) >= RULES.resetSpeed) return;
+    this.#upright(racer);
+    this.#late.push({ type: 'reset', car: id });
   }
 
   step() {
@@ -71,6 +79,7 @@ export class Race {
     }
     if (this.sim.frozen) return;
     for (const racer of this.racers) if (racer.status === 'racing') this.#judge(racer);
+    this.#catchUp();
     this.#regroup();
     this.#checkEnd();
   }
@@ -83,13 +92,17 @@ export class Race {
     this.#takeBox(car);
     if (this.#fell(car)) { this.#eliminate(racer, 'queda'); return; }
     racer.idle = length(car.velocity) < 1.5 ? racer.idle + 1 : 0;
-    racer.flipped = car.up.y < 0.2 && length(car.velocity) < 6 ? racer.flipped + 1 : 0;
+    const tipped = dot(car.up, this.sim.locate(car).frame.up) < 0.35; // em relação à pista, não ao céu
+    racer.flipped = tipped && length(car.velocity) < RULES.resetSpeed ? racer.flipped + 1 : 0;
     if (car.input.gas || car.input.brake) racer.away = false;
     if (racer.idle > ticks(racer.away ? RULES.idleAway : RULES.idle)) {
       racer.away = true;
       this.#eliminate(racer, 'parado');
     }
-    if (racer.flipped > ticks(RULES.flipped)) this.#eliminate(racer, 'capotou');
+    if (racer.status === 'racing' && racer.flipped > ticks(RULES.flipped)) {
+      this.#upright(racer);
+      this.events.push({ type: 'reset', car: racer.id });
+    }
   }
 
   #gateCrossed({ checkpoint, position }) {
@@ -115,10 +128,40 @@ export class Race {
     if (k === this.finish) { this.#arrive(racer); return; }
     if (k <= this.lead) return;
     this.#advanceLead(k);
-    for (const other of this.racers) {
-      if (other.status === 'racing' && other.car.checkpoint < k - RULES.leash) this.#eliminate(other, 'ficou para trás');
-      if (other.status === 'out') this.#revive(other);
+    this.#deadlines.set(k, this.tick + ticks(RULES.catchUp));
+    for (const other of this.racers) if (other.status === 'out') this.#revive(other);
+  }
+
+  // Acabou o tempo de um checkpoint: quem não passou é levado até ele, sem os pontos do trecho.
+  #catchUp() {
+    for (const racer of this.racers) {
+      if (racer.status !== 'racing') continue;
+      let target = 0;
+      for (const [k, at] of this.#deadlines) if (at <= this.tick && k > racer.car.checkpoint) target = Math.max(target, k);
+      if (!target) continue;
+      racer.car.place(this.layout.spawn(target, racer.slot), target, ticks(GHOST));
+      racer.idle = racer.flipped = 0;
+      this.events.push({ type: 'pulled', car: racer.id });
     }
+  }
+
+  // Põe o carro de pé onde ele está. Em acrobacia (que precisa de embalo) volta para o começo do trecho.
+  #upright(racer) {
+    const { car } = racer;
+    const segment = this.sim.segments[car.checkpoint + 1];
+    let place = this.layout.spawn(car.checkpoint, racer.slot);
+    if (!segment.piece.turbo) {
+      const spot = nearest(segment.frames, car.position);
+      let i = segment.frames.indexOf(spot.frame);
+      const unsafe = ({ open, guide, up }) => open || guide || up.y < 0.6;
+      while (i > 0 && unsafe(segment.frames[i])) i -= 1;
+      const frame = segment.frames[i];
+      const x = clamp(spot.x, frame.from + 1.5, frame.to - 1.5);
+      place = { position: onFrame(frame, x, 0.75), rotation: basisQuat(frame.right, frame.up, frame.forward) };
+    }
+    car.place(place, car.checkpoint, ticks(GHOST));
+    racer.idle = racer.flipped = 0;
+    racer.resetAt = this.tick + ticks(RULES.resetCooldown);
   }
 
   #arrive(racer) {
