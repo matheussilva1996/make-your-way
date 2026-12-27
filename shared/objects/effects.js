@@ -1,5 +1,6 @@
 import { add, addScaled, clamp, dot, length, normalize, rotate, scale, sub, unrotate, vec } from '../math/vec.js';
 import { CAR_BODY, DT } from '../config/physics.js';
+import { hasRail } from '../track/frames.js';
 import { fireOn } from './motion.js';
 
 const { half } = CAR_BODY;
@@ -9,16 +10,18 @@ function inside({ area }, p, pad = 0.6) {
   return Math.abs(p.x) < area.x + pad && p.y > -0.6 && p.y < area.y && Math.abs(p.z) < area.z + pad;
 }
 
+// frame: quadro da pista onde o carro está.
 // Age sobre o carro (velocidades mudadas direto) e devolve { grip } e { event } quando for o caso.
-export function applyEffect({ object, pose, side, phase }, car, tick) {
+export function applyEffect({ object, pose, side, phase }, car, tick, frame) {
   if (object.radius) return bounce(object, pose, car);
   const p = unrotate(pose.rotation, sub(car.position, pose.position));
   if (!inside(object, p)) return null;
   if (car.shield > 0 && (object.cycle || object.twist)) return null; // escudo: fogo e óleo não pegam
   if (object.cycle) return fireOn(object, tick, phase) ? { event: 'burn' } : null;
   if (object.wind) {
-    car.velocity = addScaled(car.velocity, rotate(pose.rotation, vec(-side, 0.05, 0)), object.wind * DT);
-    return { grip: object.grip };
+    const { wind, grip } = hasRail(frame, side > 0 ? 'left' : 'right') ? object : object.open;
+    car.velocity = addScaled(car.velocity, rotate(pose.rotation, vec(-side, 0.05, 0)), wind * DT);
+    return { grip };
   }
   if (object.jump) {
     const up = rotate(pose.rotation, vec(0, 1, 0));

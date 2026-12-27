@@ -1,5 +1,5 @@
 // Acrobacias. turbo: [distância, comprimento] das faixas que aceleram o carro, para dar para passar mesmo
-// largando parado no checkpoint.
+// largando parado no checkpoint. loop: cada jogador recebe sempre um destes entre as opções.
 export const STUNTS = [
   {
     id: 'queijo', name: 'Queijo suíço', hint: 'Buracos dos dois lados: ziguezagueie',
@@ -8,14 +8,19 @@ export const STUNTS = [
       .straight(6).straight(8, { edges: [-6, 1] }).straight(10).straight(8, { edges: [-6, 6] }).rail('both').straight(14),
   },
   {
-    id: 'loop', name: 'Loop', hint: 'Sem velocidade você despenca do alto',
+    id: 'loop', name: 'Loop', hint: 'Sem velocidade você despenca do alto', loop: true,
     turbo: [[12, 20]],
     build: (b) => b.straight(26).width(4, 10).loop(15, 8.5, 11).width(6, 8).straight(12),
   },
   {
-    id: 'loop-duplo', name: 'Loop duplo', hint: 'Dois loops seguidos',
+    id: 'loop-duplo', name: 'Loop duplo', hint: 'Dois loops seguidos', loop: true,
     turbo: [[12, 20], [130, 18]],
     build: (b) => b.straight(26).width(4, 10).loop(15, 8.5, 11).straight(26).loop(15, 8.5, 11).width(6, 8).straight(12),
+  },
+  {
+    id: 'curva-loop', name: 'Curva com loop', hint: 'Faça a curva e já entre no loop', turns: true, loop: true,
+    turbo: [[72, 20]],
+    build: (b, dy) => b.straight(10).turn(90, 30, { bank: 10, dy }).straight(30).width(4, 10).loop(15, 8.5, 11).width(6, 8).straight(12),
   },
   {
     id: 'parafuso', name: 'Parafuso', hint: 'A pista gira 360° e o carro vai junto',

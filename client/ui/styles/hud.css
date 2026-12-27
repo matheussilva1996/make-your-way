@@ -39,12 +39,14 @@
 #gas.pressed span, #gas.on span { border-color: #7dffb8; }
 #gas.on span { filter: none; animation: gas 0.9s ease-in-out infinite alternate; }
 @keyframes gas { from { box-shadow: 0 3px 0 #2a2d33, 0 0 6px #2bb673; } to { box-shadow: 0 3px 0 #2a2d33, 0 0 26px 4px #2bb673; } }
-/* volante na tela de um lado, os dois pedais do outro; inclinando o celular, um pedal em cada lado */
-#wheel { left: max(6px, env(safe-area-inset-left)); bottom: calc(var(--bottom) - 6px); width: clamp(150px, 48vmin, 210px); aspect-ratio: 1; padding: 6px; border-radius: 50%; pointer-events: auto; touch-action: none; }
-#wheel svg { display: block; width: 100%; height: 100%; opacity: .88; rotate: var(--turn, 0deg); transition: rotate .16s ease-out; filter: drop-shadow(0 4px 8px #000a); }
-#wheel.held svg { opacity: 1; transition: none; }
-#hud:not([data-mode="wheel"]) #wheel { display: none; }
-#hud[data-mode="wheel"] #brake { left: auto; right: calc(max(8px, env(safe-area-inset-right)) + 88px); }
+/* setas na tela de um lado, os dois pedais do outro; inclinando o celular, um pedal em cada lado */
+#arrows { left: max(8px, env(safe-area-inset-left)); bottom: var(--bottom); width: clamp(176px, 52vmin, 232px); height: clamp(100px, 29vmin, 128px); display: grid; grid-template-columns: 1fr 1fr; gap: 8px; pointer-events: auto; touch-action: none; }
+#arrows span { display: grid; place-content: center; border: 3px solid #ffffff8c; border-radius: 18px; background: #10132a9e; transition: background .08s, scale .08s; }
+#arrows svg { display: block; width: 58px; fill: #fff; stroke: #fff; stroke-width: 5; stroke-linejoin: round; }
+#arrows.left span:first-child, #arrows.right span:last-child { background: var(--accent); border-color: #fff; scale: .95; }
+#arrows.left span:first-child svg, #arrows.right span:last-child svg { fill: var(--ink); stroke: var(--ink); }
+#hud:not([data-mode="arrows"]) #arrows { display: none; }
+#hud[data-mode="arrows"] #brake { left: auto; right: calc(max(8px, env(safe-area-inset-right)) + 88px); }
 #hud[data-mode="keys"] .pedal { display: none; }
 #hud:not([data-mode="keys"]) #power { bottom: calc(var(--bottom) + 166px); }
 @media (max-width: 560px) {
@@ -55,17 +57,17 @@
 }
 @media (prefers-reduced-motion: reduce) { #count.pop, .points { animation-duration: .01s; } .points { animation: none; } }
 @media (max-width: 420px) { #hud:not([data-mode="keys"]) .speed { left: calc(50% + 15px); font-size: .75rem; white-space: nowrap; } #hud:not([data-mode="keys"]) #speed { font-size: 1.8rem; } }
-@media (min-width: 561px) { #hud[data-mode="wheel"] #watch { inset-inline: 220px 240px; } }
+@media (min-width: 561px) { #hud[data-mode="arrows"] #watch { inset-inline: 248px 240px; } }
 @media (max-width: 560px) {
-  #hud[data-mode="wheel"] .speed { left: 84px; bottom: calc(var(--bottom) + 176px); }
-  #hud[data-mode="wheel"] #watch { bottom: calc(var(--bottom) + 236px); }
-  #hud[data-mode="wheel"] #behind { bottom: calc(var(--bottom) + 270px); }
+  #hud[data-mode="arrows"] .speed { left: 84px; bottom: calc(var(--bottom) + 176px); }
+  #hud[data-mode="arrows"] #watch { bottom: calc(var(--bottom) + 236px); }
+  #hud[data-mode="arrows"] #behind { bottom: calc(var(--bottom) + 270px); }
 }
 @media (max-width: 420px) {
-  #wheel { width: clamp(136px, 42vw, 170px); }
-  #hud[data-mode="wheel"] #brake span { width: 76px; background-size: 56px 53px, auto; }
-  #hud[data-mode="wheel"] #gas span { width: 60px; }
-  #hud[data-mode="wheel"] #brake { right: calc(max(8px, env(safe-area-inset-right)) + 76px); }
+  #arrows { width: clamp(136px, 44vw, 176px); }
+  #hud[data-mode="arrows"] #brake span { width: 76px; background-size: 56px 53px, auto; }
+  #hud[data-mode="arrows"] #gas span { width: 60px; }
+  #hud[data-mode="arrows"] #brake { right: calc(max(8px, env(safe-area-inset-right)) + 76px); }
 }
 /* celular deitado: o poder cabe entre os pedais e os botões de cima */
 @media (max-height: 420px) {

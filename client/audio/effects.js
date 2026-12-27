@@ -43,18 +43,3 @@ export function tone(context, out, { type = 'sine', from, to = from, peak, attac
   oscillator.start(at);
   oscillator.stop(at + duration + 0.05);
 }
-
-// Chiado contínuo (chuva). Parar: stop() do que ele devolve.
-export function hiss(context, out, level) {
-  const source = context.createBufferSource();
-  source.buffer = whiteNoise(context);
-  source.loop = true;
-  const filter = context.createBiquadFilter();
-  filter.type = 'highpass';
-  filter.frequency.value = 1800;
-  const gain = context.createGain();
-  gain.gain.value = level;
-  source.connect(filter).connect(gain).connect(out);
-  source.start();
-  return source;
-}
