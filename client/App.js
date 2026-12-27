@@ -33,11 +33,13 @@ export class App {
     this.track = new TrackView(this.stage.scene);
     this.input = new InputController(this.#canvas, $('#brake'), $('#gas'));
     this.input.mode = this.#profile.mode;
+    this.input.sens = this.#profile.sens;
     const send = (message) => this.#connection.send(message);
     this.send = send;
     this.views = {
       join: new JoinView(this.#profile, () => this.#join()),
-      lobby: new LobbyView(this.#profile, { send, onMode: (mode) => this.#setMode(mode), onCar: (car) => this.#setCar(car) }),
+      lobby: new LobbyView(this.#profile, { send, onMode: (mode) => this.#setMode(mode), onCar: (car) => this.#setCar(car),
+        onSensitivity: (level) => this.#setSensitivity(level) }),
       build: new BuildView(),
       results: new ResultsView(send),
       hud: new Hud(),
@@ -66,6 +68,12 @@ export class App {
     saveProfile(this.#profile);
     this.views.lobby.showMode();
     if (!await this.input.setMode(mode)) this.views.lobby.showMode('O celular não liberou o sensor de movimento. Escolha outro controle.');
+  }
+
+  #setSensitivity(level) {
+    this.#profile.sens[this.#profile.mode] = level;
+    saveProfile(this.#profile);
+    this.views.lobby.showSensitivity();
   }
 
   #setCar(car) {
@@ -128,6 +136,7 @@ export class App {
     }
     else if (message.t === 'snap') { if (this.#session instanceof RaceSession) this.#session.onSnapshot(message); }
     else if (message.t === 'refused') this.#toast(message.reason);
+    else if (message.t === 'crash') this.#toast(`A pista de ${message.name} bateu! A montagem da rodada recomeçou.`);
     else if (message.t === 'full') {
       this.#connection.stop();
       this.#show('join');
@@ -136,7 +145,7 @@ export class App {
   }
 
   #onState(state) {
-    const layout = new Layout(state.layout);
+    const layout = new Layout(state.layout, { walls: state.walls });
     const entering = this.#phase !== state.phase || this.#round !== state.round;
     this.#phase = state.phase;
     this.#round = state.round;

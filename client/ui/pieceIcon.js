@@ -3,9 +3,9 @@ import { localPiece, onFrame } from '#shared/track/frames.js';
 const cache = new Map();
 
 // Miniatura do trecho em SVG, desenhada a partir da própria pista (vista de trás e do alto).
-export function pieceIcon(id, flip) {
-  const key = `${id}:${flip}`;
-  if (!cache.has(key)) cache.set(key, draw(localPiece(id, flip).frames));
+export function pieceIcon(id, flip, slope = 0) {
+  const key = `${id}:${flip}:${slope}`;
+  if (!cache.has(key)) cache.set(key, draw(localPiece(id, flip, slope).frames));
   return cache.get(key);
 }
 

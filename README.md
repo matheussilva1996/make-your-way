@@ -11,7 +11,10 @@ objeto para atrapalhar, e depois todos correm na pista que montaram juntos. Uma 
    tentativas cada trecho dá antes de ser pulado (1, 2, 3, 5, 10 ou sem limite), e começa.
    Ele também escolhe quantos **bots** entram e o nível deles: **Fácil** (devagar, não desvia dos objetos), **Médio**
    ou **Difícil** (mais rápido, desvia e usa os poderes logo). Se alguém entrar com a sala cheia, um bot cede a vaga.
-3. **Montagem:** cada um encaixa um trecho no fim da pista e põe um objeto em qualquer lugar dela.
+3. **Montagem:** cada um encaixa um trecho no fim da pista e põe um objeto em qualquer lugar dela. O botão **Girar**
+   vira as curvas para um lado ou outro, planas, subindo ou descendo. Se a pista bater nela mesma (o jogo avisa antes e
+   pede um segundo toque), os trechos e objetos daquela rodada saem, de todos, e a montagem recomeça.
+   O anfitrião escolhe as **paredes**: como cada trecho, em tudo ou nenhuma.
 4. **Corrida:** sempre desde a largada. Com 4 jogadores são 4 trechos na primeira rodada, 8 na segunda, 12 na terceira.
 5. **Ranking** em barras, e a próxima rodada.
 
@@ -33,7 +36,7 @@ Esses números ficam em `shared/config/game.js`.
 **Sair:** o botão fica no alto da tela e pede um segundo toque. No menu da sala dá para entrar de novo na hora. No
 meio de uma partida, quem saiu espera na tela inicial até ela terminar ou até todas as pessoas saírem (bots não contam).
 
-**Controles** (escolhidos na sala): setas/WASD, toque na tela ou inclinar o celular. Espaço usa o poder das caixas "?"
+**Controles** (escolhidos na sala, cada um com sua sensibilidade de 1 a 5): setas/WASD, toque na tela ou inclinar o celular. Espaço usa o poder das caixas "?"
 (turbo, onda de choque ou pulo), C troca a câmera (perseguição ou aérea) e R (ou ↺) desvira o carro.
 No celular, frear solta o acelerador; um toque no acelerador trava, outro solta, e segurando ele acelera só com o dedo em cima.
 

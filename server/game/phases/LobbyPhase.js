@@ -1,6 +1,6 @@
 import { Layout } from '../../../shared/track/Layout.js';
 import { findCar } from '../../../shared/config/cars.js';
-import { ATTEMPTS, ROUNDS } from '../../../shared/config/game.js';
+import { ATTEMPTS, ROUNDS, WALLS } from '../../../shared/config/game.js';
 import { BuildPhase } from './BuildPhase.js';
 
 // Menu: cada um escolhe o carro e o anfitrião escolhe as rodadas e as tentativas por trecho, e começa.
@@ -9,15 +9,16 @@ export class LobbyPhase {
 
   constructor(room) { this.room = room; }
 
-  receive(player, { t, car, rounds, attempts, count, level }) {
+  receive(player, { t, car, rounds, attempts, count, level, walls }) {
     const { room } = this;
     if (t === 'car') player.car = findCar(car).id;
     if (player !== room.host) { room.changed(); return; }
     if (t === 'rounds' && Number.isInteger(rounds)) room.rounds = Math.min(ROUNDS.max, Math.max(1, rounds));
     if (t === 'attempts' && ATTEMPTS.choices.includes(attempts)) room.attempts = attempts;
     if (t === 'bots') room.setBots({ count, level });
+    if (t === 'walls' && Object.hasOwn(WALLS.choices, walls)) room.walls = walls;
     if (t === 'start') {
-      room.layout = new Layout();
+      room.layout = new Layout([], { walls: room.walls });
       room.round = 1;
       for (const p of room.players) p.score = 0;
       room.setPhase(new BuildPhase(room));

@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { Layout } from '../../shared/track/Layout.js';
-import { ATTEMPTS, BOTS, PLAYER_COLORS, ROUNDS } from '../../shared/config/game.js';
+import { ATTEMPTS, BOTS, PLAYER_COLORS, ROUNDS, WALLS } from '../../shared/config/game.js';
 import { findCar } from '../../shared/config/cars.js';
 import { createBot } from './bots.js';
 import { LobbyPhase } from './phases/LobbyPhase.js';
@@ -16,6 +16,7 @@ export class Room {
   attempts = ATTEMPTS.initial;
   botCount = 0; // quantos bots o anfitrião pediu
   botLevel = BOTS.initial;
+  walls = WALLS.initial;
   phase;
   #dirty = false;
   #nextId = 1;
@@ -139,6 +140,7 @@ export class Room {
       this.players = [];
       this.botCount = 0;
       this.botLevel = BOTS.initial;
+      this.walls = WALLS.initial;
     }
     for (const player of this.players) player.score = 0;
     this.setPhase(new LobbyPhase(this));
@@ -159,7 +161,7 @@ export class Room {
     this.#dirty = false;
     const common = {
       t: 'state', phase: this.phase.name, round: this.round, rounds: this.rounds,
-      attempts: this.attempts, botLevel: this.botLevel, maxPlayers: this.config.maxPlayers, host: this.host?.id,
+      attempts: this.attempts, botLevel: this.botLevel, walls: this.walls, maxPlayers: this.config.maxPlayers, host: this.host?.id,
       players: this.players.map(({ id, name, car, color, score, online, bot = false }) => ({ id, name, car, color, score, online, bot })),
       layout: this.layout.toJSON(),
     };

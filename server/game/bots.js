@@ -3,7 +3,7 @@ import { BOTS } from '../../shared/config/game.js';
 import { CARS } from '../../shared/config/cars.js';
 import { placementError, snap } from '../../shared/objects/placement.js';
 import { autopilot } from './driver.js';
-import { pick } from './hands.js';
+import { options, pick } from './hands.js';
 
 const NAMES = ['Zé', 'Bia', 'Leo', 'Nina', 'Tião', 'Lu'];
 const TRIES = 30; // lugares sorteados até achar um que aceite o objeto
@@ -21,9 +21,9 @@ export function createBot(player, players) {
 // A jogada de um bot na montagem, no mesmo formato da mensagem de um navegador.
 export function botMove(layout, { step, hand }) {
   if (step === 'piece') {
-    const options = hand.pieces.flatMap((id) => [false, true].map((flip) => ({ id, flip }))).filter(({ id, flip }) => layout.fits(id, flip));
-    // nada cabe: manda a primeira mesmo, e a montagem sorteia outra mão
-    return { t: 'piece', ...(pick(options) ?? { id: hand.pieces[0], flip: false }) };
+    const choices = hand.pieces.flatMap((id) => options(layout, id).map((turned) => ({ id, ...turned })));
+    // nada cabe: manda a primeira mesmo, e a montagem sorteia outra mão (bot não derruba a rodada)
+    return { t: 'piece', ...(pick(choices) ?? { id: hand.pieces[0], flip: false, slope: 0 }) };
   }
   for (let i = 0; i < TRIES; i++) {
     const segment = 1 + Math.floor(Math.random() * layout.count);

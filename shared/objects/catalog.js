@@ -15,5 +15,8 @@ export const OBJECTS = [
   { id: 'oleo', name: 'Óleo', icon: '🛢️', hint: 'O carro roda', area: { x: 2.2, y: 1.2, z: 2.2 }, twist: 5.5 },
 ];
 
-const byId = new Map(OBJECTS.map((object) => [object.id, object]));
+// Não é sorteado para ninguém: vem junto com o trecho (rotatória).
+export const TRAFFIC = { id: 'transito', name: 'Trânsito', solid: 'traffic' };
+
+const byId = new Map([...OBJECTS, TRAFFIC].map((object) => [object.id, object]));
 export const findObject = (id) => byId.get(id);

@@ -3,7 +3,7 @@ import { segmentMeshes } from '#shared/track/geometry.js';
 import { basisQuat } from '#shared/math/vec.js';
 import { onFrame } from '#shared/track/frames.js';
 import { objectPose } from '#shared/objects/placement.js';
-import { phaseOf } from '#shared/objects/motion.js';
+import { phaseOf, trafficPose } from '#shared/objects/motion.js';
 import { findObject } from '#shared/objects/catalog.js';
 import { createObject } from './objects.js';
 import { chevrons, checker, deck, text } from '../entities/textures.js';
@@ -43,7 +43,7 @@ export class TrackView {
   sync(layout, colors, finish = false) {
     const list = finish ? [...layout.segments, layout.finishSegment()] : layout.segments;
     list.forEach((segment, index) => {
-      const key = JSON.stringify(segment.entry);
+      const key = layout.walls + JSON.stringify(segment.entry);
       if (this.#segments[index]?.key === key) return;
       this.#remove(index);
       this.#segments[index] = { key, ...this.#build(segment, index, colors[segment.entry.owner] ?? NEUTRAL, index === layout.count && finish) };
@@ -97,8 +97,31 @@ export class TrackView {
       group.add(object.group);
       return object;
     });
+    for (const car of segment.traffic) {
+      const object = createObject(findObject(car.type), { ...car, ...trafficPose({ ...car, frames: segment.frames }, 0), frames: segment.frames }, 1, 0);
+      group.add(object.group);
+      objects.push(object);
+    }
+    if (segment.piece.traffic) group.add(island(segment.frames[Math.floor(segment.frames.length / 2)], segment.entry.flip ? 1 : -1));
     return { group, objects, owned, deck: floor };
   }
+}
+
+const ISLAND = 12; // raio da ilha da rotatória (m)
+const lawn = new THREE.MeshStandardMaterial({ color: 0x3fae5a, roughness: 0.9 });
+const kerb = new THREE.MeshStandardMaterial({ color: 0xf5f7ff, roughness: 0.6 });
+
+// A ilha no centro do arco da rotatória (raio 26 no desenho do trecho), do lado de dentro da curva do meio.
+// side: 1 = à direita da pista, -1 = à esquerda (a curva do meio vira para a esquerda quando não está espelhada).
+function island(frame, side) {
+  const group = new THREE.Group();
+  group.position.copy(frame.p).addScaledVector(frame.right, 26 * side);
+  const top = new THREE.Mesh(new THREE.CylinderGeometry(ISLAND, ISLAND, 1.2, 40), lawn);
+  const edge = new THREE.Mesh(new THREE.TorusGeometry(ISLAND, 0.35, 8, 48).rotateX(Math.PI / 2), kerb);
+  top.receiveShadow = true;
+  edge.position.y = 0.6;
+  group.add(top, edge);
+  return group;
 }
 
 // Faixas que aceleram: tapete de setas no meio da pista.

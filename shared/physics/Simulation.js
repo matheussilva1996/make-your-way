@@ -30,6 +30,7 @@ export class Simulation {
     this.segments.forEach((segment, index) => {
       addSegment(this.world, segment);
       for (const placed of segment.entry.objects) this.#addObject(segment, index, placed);
+      for (const car of segment.traffic) this.#addMover(findObject(car.type), { ...car, frames: segment.frames }, 0);
     });
     this.world.step(); // deixa os raios enxergarem a pista
   }
@@ -38,7 +39,11 @@ export class Simulation {
     const object = findObject(placed.type);
     const entry = { object, pose: objectPose(segment, placed), side: placed.x < 0 ? -1 : 1, phase: phaseOf(index, placed.s) };
     if (!object.solid) { this.#objects.push(entry); return; }
-    entry.body = addMovingBody(this.world, object, movingPose(object, entry.pose, 0, entry.phase));
+    this.#addMover(object, entry.pose, entry.phase, entry);
+  }
+
+  #addMover(object, pose, phase, entry = { object, pose, phase }) {
+    entry.body = addMovingBody(this.world, object, movingPose(object, pose, 0, phase));
     this.#movers.push(entry);
   }
 
@@ -73,6 +78,12 @@ export class Simulation {
     this.tick += 1;
     for (const { object, pose, phase, body } of this.#movers) {
       const { position, rotation } = movingPose(object, pose, this.tick, phase);
+      // o carro do trânsito que volta ao começo salta: sem isso ele arremessaria quem estivesse no caminho
+      if (length(sub(position, body.translation())) > 4) {
+        body.setTranslation(position, true);
+        body.setRotation(rotation, true);
+        continue;
+      }
       body.setNextKinematicTranslation(position);
       body.setNextKinematicRotation(rotation);
     }

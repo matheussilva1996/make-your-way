@@ -84,6 +84,12 @@ const DESIGNS = {
     }),
   }),
   oleo: ({ area }) => ({ parts: [flat(area.x, shared.oil), mesh(new THREE.CylinderGeometry(0.4, 0.4, 1.1, 20).rotateZ(Math.PI / 2), shared.red, area.x * 0.7, 0.4, area.z * 0.7)] }),
+  transito: (object) => {
+    const mover = solidParts(object, shared.yellow);
+    mover.add(mesh(new THREE.BoxGeometry(1.6, 0.55, 1.6), shared.dark, 0, 0.75, 0.2));
+    for (const x of [-0.85, 0.85]) for (const z of [-1.2, 1.2]) mover.add(mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.3, 14).rotateZ(Math.PI / 2), shared.dark, x, -0.4, z));
+    return { parts: [], mover };
+  },
   barra: (object) => ({ parts: [mesh(new THREE.CylinderGeometry(0.4, 0.6, 1.3, 20), shared.dark, 0, 0.6)], mover: solidParts(object, shared.red) }),
   parede: (object) => ({ parts: [], mover: solidParts(object, shared.yellow) }),
   martelo: (object, half) => {
